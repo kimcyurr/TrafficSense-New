@@ -124,11 +124,14 @@ DRIVER_WEBSITE_DIR = Path(__file__).resolve().parent / "TrafficSense_Public_Webs
 def driver_redirect():
     return RedirectResponse(url="/driver/")
 
-app.mount(
-    "/driver",
-    StaticFiles(directory=str(DRIVER_WEBSITE_DIR), html=True),
-    name="driver"
-)
+# Mount the Driver Website only when its folder exists.
+# This allows the backend to run on Render without deploying the Driver Website.
+if DRIVER_WEBSITE_DIR.is_dir():
+    app.mount(
+        "/driver",
+        StaticFiles(directory=str(DRIVER_WEBSITE_DIR), html=True),
+        name="driver"
+    )
 router = APIRouter()
 
 # ==========================================
@@ -221,6 +224,8 @@ app.add_middleware(
     secret_key=os.getenv("SESSION_SECRET") or secrets.token_hex(32)
 
 )
+Path("captured_plates").mkdir(parents=True, exist_ok=True)
+Path("captured_violations").mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/captured_plates", StaticFiles(directory="captured_plates"), name="captured_plates")
 
