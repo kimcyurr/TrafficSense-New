@@ -11,12 +11,12 @@ const CAMERAS = [
   {
     id: 'cam1',
     name: 'CCTV - 1 · USTP Mobod, Oroquieta City',
-    stream: '/video_feed'
+    stream: '/api/local-camera/video_feed'
   },
   {
     id: 'speed_cam',
     name: 'CCTV - 2 · Oroquieta City Plaza',
-    stream: '/bytetrack/video_feed'
+    stream: '/api/local-camera/video_feed'
   },
   {
     id: 'cam3',

@@ -1,3 +1,4 @@
+import hmac
 from dotenv import load_dotenv
 import os
 load_dotenv()
@@ -96,7 +97,8 @@ from violation_events import configure_violation_events, broadcast_violation
 
 import requests
 import hmac
-
+LOCAL_STREAM_TOKEN = os.getenv("LOCAL_STREAM_TOKEN", "").strip()
+LOCAL_STREAM_URL = os.getenv("LOCAL_STREAM_URL", "").strip()
 # Frontend URLs
 DRIVER_WEBSITE_URL = os.getenv(
     "DRIVER_WEBSITE_URL",
@@ -524,6 +526,44 @@ def bytetrack_video_feed(request: Request):
 
     if not user:
         return RedirectResponse(url="/", status_code=302)
+
+    return StreamingResponse(
+        generate_frames(),
+        media_type="multipart/x-mixed-replace; boundary=frame"
+    )
+
+# ==========================================
+# SECURE LOCAL VIDEO STREAM FOR RENDER
+# ==========================================
+
+LOCAL_STREAM_TOKEN = os.getenv("LOCAL_STREAM_TOKEN", "").strip()
+
+
+@app.get("/internal/video_feed")
+def internal_video_feed(request: Request):
+
+    if not ENABLE_LOCAL_DETECTION:
+        raise HTTPException(
+            status_code=503,
+            detail="Local video detection is disabled."
+        )
+
+    if not LOCAL_STREAM_TOKEN:
+        raise HTTPException(
+            status_code=503,
+            detail="Local stream token is not configured."
+        )
+
+    authorization = request.headers.get("authorization", "")
+
+    if not hmac.compare_digest(
+        authorization,
+        f"Bearer {LOCAL_STREAM_TOKEN}"
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized."
+        )
 
     return StreamingResponse(
         generate_frames(),
@@ -2970,6 +3010,64 @@ def video_feed(request: Request):
     return StreamingResponse(
         generate_frames(),
         media_type="multipart/x-mixed-replace; boundary=frame"
+    )
+@app.get("/api/local-camera/video_feed")
+def render_local_camera_feed(request: Request):
+
+    user = require_login(request)
+
+    if not user:
+        return RedirectResponse(url="/", status_code=302)
+
+    if not LOCAL_STREAM_URL or not LOCAL_STREAM_TOKEN:
+        raise HTTPException(
+            status_code=503,
+            detail="Local camera stream is not configured."
+        )
+
+    try:
+        upstream = requests.get(
+            LOCAL_STREAM_URL,
+            headers={
+                "Authorization": f"Bearer {LOCAL_STREAM_TOKEN}"
+            },
+            stream=True,
+            timeout=(10, None)
+        )
+
+        if upstream.status_code != 200:
+            status_code = upstream.status_code
+            upstream.close()
+
+            raise HTTPException(
+                status_code=502,
+                detail=f"Local stream returned HTTP {status_code}."
+            )
+
+    except requests.RequestException:
+        raise HTTPException(
+            status_code=502,
+            detail="Cannot connect to the local TrafficSense camera."
+        )
+
+    def relay():
+        try:
+            for chunk in upstream.iter_content(chunk_size=8192):
+                if chunk:
+                    yield chunk
+        finally:
+            upstream.close()
+
+    return StreamingResponse(
+        relay(),
+        media_type=upstream.headers.get(
+            "Content-Type",
+            "multipart/x-mixed-replace; boundary=frame"
+        ),
+        headers={
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+        }
     )
 # ==========================================
 # SPEED MONITORING API
