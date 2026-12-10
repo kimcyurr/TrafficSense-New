@@ -3179,8 +3179,8 @@ def get_camera_stats(request: Request):
         return {"error": "Unauthorized"}
     with state_lock:
         return {
-            "vehicles":        detection_state["vehicles"],
-            "violations":      detection_state["violations"],
+            "vehicles":        detection_state.get("vehicles", 0),
+            "violations":      detection_state.get("violations", 0),
             "status":          detection_state["status"],
             "motorcycle":      detection_state.get("motorcycle", 0),
             "car":             detection_state.get("car", 0),
