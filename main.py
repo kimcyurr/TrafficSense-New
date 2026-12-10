@@ -601,13 +601,16 @@ def require_role(request: Request, required_role: str):
         return True
     return required_role in ROLES.get(role, [])
 
+
 @app.on_event("startup")
 def create_admin():
-    # old operator/viewer accounts become enforcer
+    # Old operator/viewer accounts become enforcer
     users_collection.update_many(
         {"role": {"$in": ["operator", "viewer"]}},
         {"$set": {"role": "enforcer"}}
     )
+
+    # Hash existing plaintext passwords
     for u in users_collection.find({}, {"password": 1}):
         pw = u.get("password")
         if pw and not is_hashed(pw):
@@ -615,21 +618,28 @@ def create_admin():
                 {"_id": u["_id"]},
                 {"$set": {"password": hash_password(pw)}}
             )
+
+    # Create admin only if an admin account does not exist
     if not users_collection.find_one({"username": "admin"}):
         admin_password = os.getenv("ADMIN_PASSWORD")
 
-    if not admin_password:
-        raise RuntimeError(
-            "ADMIN_PASSWORD must be configured before creating the admin account."
-        )
+        if not admin_password:
+            raise RuntimeError(
+                "ADMIN_PASSWORD must be configured before creating the admin account."
+            )
 
-    users_collection.insert_one({
-        "username": "admin",
-        "password": hash_password(admin_password),
-        "role": "admin",
-        "email_verified": True,
-        "disabled": False
-    })
+        users_collection.insert_one({
+            "username": "admin",
+            "password": hash_password(admin_password),
+            "role": "admin",
+            "email_verified": True,
+            "disabled": False
+        })
+
+        print("Admin account created successfully.")
+    else:
+        print("Admin account already exists.")
+
 
 @app.on_event("startup")
 async def capture_violation_event_loop():
