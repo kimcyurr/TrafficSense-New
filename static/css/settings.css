@@ -1,0 +1,249 @@
+/* Settings page (inside dashboard) — save as static/css/settings.css */
+.st-tab{opacity:.7}
+.st-tab.active{opacity:1;background:var(--accent);color:#fff}
+.st-pane{padding:1.25rem 0 .25rem}
+.st-pane[hidden]{display:none}
+.st-note{font-size:.78rem;color:var(--text-muted);margin:0 0 1.25rem}
+.st-field{max-width:480px;margin-bottom:1.25rem}
+.st-field label{display:flex;justify-content:space-between;font-size:.85rem;color:var(--text);margin-bottom:.35rem}
+.st-field output{color:var(--text-muted);font-family:'Share Tech Mono',monospace}
+.st-field small{display:block;font-size:.75rem;color:var(--text-muted);margin-top:.25rem}
+.st-field input[type=range]{width:100%;accent-color:var(--accent)}
+.st-field input[type=number]{width:120px;background:var(--bg-3);border:1px solid var(--panel-border);color:var(--text);border-radius:6px;padding:.45rem .6rem;font:inherit}
+.st-field input[type=number]:focus{outline:none;border-color:var(--accent)}
+.st-msg{margin-left:.75rem;font-size:.8rem}
+.st-msg.ok{color:var(--accent-2)}
+.st-msg.bad{color:var(--red)}
+.st-status{display:grid;grid-template-columns:max-content 1fr;gap:.9rem 2rem;margin:1rem 0 0;font-size:.88rem}
+.st-status dt{color:var(--text-muted)}
+.st-status dd{margin:0;color:var(--text);font-weight:600}
+.st-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5rem;background:var(--text-muted)}
+.st-dot.ok{background:var(--accent-2)}
+.st-dot.bad{background:var(--red)}
+
+
+/* =====================================
+   ENFORCER ACCOUNT SECURITY
+===================================== */
+
+.account-settings {
+  max-width: 760px;
+  padding: 24px 10px;
+}
+
+.account-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.account-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: rgba(37, 99, 235, 0.10);
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  flex-shrink: 0;
+}
+
+.account-heading h2 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 5px;
+}
+
+.account-heading p,
+.password-card-heading p {
+  font-size: 13px;
+  color: var(--muted, #888);
+  margin: 0;
+}
+
+.password-card {
+  background: var(--panel, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 14px;
+  padding: 25px;
+  max-width: 620px;
+}
+
+.password-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.password-card-heading h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.password-card-heading > i {
+  font-size: 22px;
+  color: var(--muted, #888);
+}
+
+.password-field {
+  margin-bottom: 20px;
+}
+
+.password-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.password-input-wrap {
+  position: relative;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  height: 46px;
+  padding: 0 48px 0 14px;
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: 8px;
+  background: var(--input-bg, var(--panel, #fff));
+  color: var(--text, inherit);
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.password-input-wrap input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.password-input-wrap input::placeholder {
+  color: #9ca3af;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--muted, #777);
+  cursor: pointer;
+  padding: 6px;
+  font-size: 15px;
+}
+
+.password-toggle:hover {
+  color: #2563eb;
+}
+
+.password-field small {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--muted, #888);
+}
+
+.password-requirement {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  margin: 5px 0 22px;
+  background: rgba(37, 99, 235, 0.07);
+  border-radius: 8px;
+  color: var(--muted, #666);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.password-requirement i {
+  color: #2563eb;
+  margin-top: 2px;
+}
+
+.password-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.password-submit {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.password-submit:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.password-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#enforcer-password-msg {
+  margin-top: 14px;
+}
+
+.security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 15px;
+  max-width: 620px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 10px;
+}
+
+.security-note > i {
+  color: #16a34a;
+  font-size: 18px;
+  margin-top: 2px;
+}
+
+.security-note strong {
+  font-size: 12px;
+}
+
+.security-note p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted, #888);
+}
+
+@media (max-width: 600px) {
+  .account-settings {
+    padding: 16px 4px;
+  }
+
+  .password-card {
+    padding: 17px;
+  }
+
+  .password-submit {
+    width: 100%;
+  }
+}

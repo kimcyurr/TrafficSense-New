@@ -1,0 +1,346 @@
+/* ═══════════════════════════════
+   VIOLATIONS TABLE
+═══════════════════════════════ */
+.table-panel { display: flex; flex-direction: column; }
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+}
+
+.viol-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .83rem;
+}
+
+.viol-table thead tr {
+  background: var(--bg-3);
+}
+
+.viol-table th {
+  padding: .7rem 1rem;
+  text-align: left;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.viol-table td {
+  padding: .7rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,.03);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.viol-table tbody tr:hover {
+  background: rgba(79,142,247,.04);
+}
+
+.viol-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* BADGES */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .2rem .6rem;
+  border-radius: 20px;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+}
+
+.badge-helmet {
+  background: rgba(224,82,82,.12);
+  border: 1px solid rgba(224,82,82,.25);
+  color: var(--red);
+}
+
+.badge-speed {
+  background: rgba(245,166,35,.12);
+  border: 1px solid rgba(245,166,35,.25);
+  color: var(--accent-3);
+}
+
+.badge-plate {
+  background: rgba(79,142,247,.12);
+  border: 1px solid rgba(79,142,247,.25);
+  color: var(--accent);
+}
+
+/* CONFIDENCE PILL */
+.conf-pill {
+  display: inline-block;
+  padding: .15rem .5rem;
+  border-radius: 4px;
+  background: var(--bg-3);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .75rem;
+  color: var(--accent-2);
+}
+
+/* ACTION BUTTONS */
+.action-btns { display: flex; gap: .4rem; }
+
+.act-btn {
+  width: 26px; height: 26px;
+  border: none; border-radius: 5px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem;
+  transition: background .2s;
+}
+.act-btn.delete {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+    border: 1px solid #fecaca !important;
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.act-btn.delete:hover {
+    background: #dc2626 !important;
+    color: white !important;
+}
+.act-btn.confirm {
+  background: rgba(45,212,160,.1);
+  color: var(--accent-2);
+}
+.act-btn.confirm:hover { background: rgba(45,212,160,.2); }
+
+.act-btn.dismiss {
+  background: rgba(224,82,82,.1);
+  color: var(--red);
+}
+.act-btn.dismiss:hover { background: rgba(224,82,82,.2); }
+
+/* MONO TEXT */
+.mono {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .8rem;
+  color: var(--text-muted);
+}
+
+.clickable-row { cursor: pointer; }
+.clickable-row:hover { background: rgba(255,255,255,0.05); }
+
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  align-items: center; justify-content: center; z-index: 1000;
+}
+.modal-content {
+  background: var(--bg-card, #1a1a1a); border-radius: 12px;
+  max-width: 600px; width: 90%; padding: 1.5rem; position: relative;
+}
+.modal-close {
+  position: absolute; top: 0.75rem; right: 0.75rem;
+  background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer;
+}
+.modal-img { width: 100%; border-radius: 8px; margin-bottom: 1rem; }
+.modal-details div { margin-bottom: 0.4rem; }
+
+
+.plate-correction-section {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid var(--border-color, #334155);
+  border-radius: 12px;
+}
+
+.correction-heading h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+
+.correction-heading p {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.correction-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.correction-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.correction-field label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.correction-field input,
+.correction-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid var(--border-color, #475569);
+  border-radius: 8px;
+  background: var(--input-bg, #1e293b);
+  color: inherit;
+  font: inherit;
+}
+
+.correction-field input:read-only {
+  opacity: 0.7;
+}
+
+.correction-full {
+  grid-column: 1 / -1;
+}
+
+.correction-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+#plate-correction-message {
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .correction-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .correction-full {
+    grid-column: auto;
+  }
+}
+
+
+.action-btns {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.act-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 7px 25px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.act-btn.confirm {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.act-btn.dismiss {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.reviewed-label {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Delete / Trash Button */
+.act-btn.delete {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.2s ease;
+}
+
+.act-btn.delete:hover {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+}
+
+.act-btn.restore {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.act-btn.restore:hover {
+    background: #15803d;
+    color: white;
+}
+
+/* new */
+/* Bulk Delete Button */
+#bulk-delete-btn {
+    position: static;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 160px;
+    height: 36px;
+
+    padding: 0 14px;
+    margin: 0;
+
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#bulk-delete-btn:hover {
+    background: #b91c1c;
+}
+
+#bulk-delete-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Filter row layout */
+#page-violations .filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Selection checkboxes */
+.violation-select,
+#select-all-violations {
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+    accent-color: #ef4444;
+}

@@ -1,0 +1,8 @@
+/* ═══════════════════════════════
+   CHARTS
+═══════════════════════════════ */
+#donut-chart  { max-width: 160px; max-height: 160px; }
+#speed-sparkline { width: 100% !important;
+  max-height: 60px !important;}
+#trends-chart { width: 100% !important;
+  max-height: 400px !important;}

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Plates | TrafficSense</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "DM Sans", sans-serif;
+            background: #f4f6fa;
+            color: #172033;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #687386;
+            margin-bottom: 25px;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            font: inherit;
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+
+        select {
+            background: white;
+            border: 1px solid #d7dce5;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .refresh {
+            background: #172033;
+            color: white;
+        }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .message.error {
+            background: #feecec;
+            color: #a12626;
+        }
+
+        .message.success {
+            background: #e5f7eb;
+            color: #176534;
+        }
+
+        .message.info {
+            background: #eaf2ff;
+            color: #244d88;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .table-wrap {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 14px rgba(20, 30, 50, 0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f8f9fc;
+            color: #687386;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .plate {
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #fff2cf;
+            color: #8b6100;
+        }
+
+        .verified {
+            background: #dcf8e5;
+            color: #176534;
+        }
+
+        .rejected {
+            background: #fee4e4;
+            color: #a12626;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .view {
+            background: #eaf2ff;
+            color: #244d88;
+        }
+
+        .approve {
+            background: #177245;
+            color: white;
+        }
+
+        .reject {
+            background: #b42323;
+            color: white;
+        }
+
+        .empty {
+            padding: 35px;
+            text-align: center;
+            color: #687386;
+        }
+
+        .reason {
+            display: block;
+            margin-top: 6px;
+            color: #a12626;
+            max-width: 220px;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            margin-top: 25px;
+            color: #7b8495;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin-top: 22px;
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">TRAFFICSENSE</div>
+    <a href="/">Back to dashboard</a>
+</header>
+
+<main>
+    <h1>Registered Plates</h1>
+
+    <p class="subtitle">
+        Review driver-submitted plate registrations and their OR/CR documents.
+    </p>
+
+    <div class="toolbar">
+        <label for="status-filter">Registration status:</label>
+
+        <select id="status-filter">
+            <option value="all">All registrations</option>
+            <option value="Pending">Pending</option>
+            <option value="Verified">Verified</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+
+        <button id="refresh-button" class="refresh" type="button">
+            Refresh
+        </button>
+    </div>
+
+    <div id="message" class="message info hidden" role="status"></div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plate number</th>
+                    <th>Driver</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Review details</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="registrations-body">
+                <tr>
+                    <td colspan="6" class="empty">
+                        Loading registrations...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        Only authorized administrators can review registration documents.
+    </footer>
+</main>
+
+<script>
+(() => {
+    "use strict";
+
+    const API_BASE = "";
+    const tbody = document.getElementById("registrations-body");
+    const statusFilter = document.getElementById("status-filter");
+    const refreshButton = document.getElementById("refresh-button");
+    const message = document.getElementById("message");
+
+    function showMessage(text, type = "info") {
+        message.textContent = text;
+        message.className = "message " + type;
+    }
+
+    function hideMessage() {
+        message.className = "message hidden";
+        message.textContent = "";
+    }
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(API_BASE + url, {
+            ...options,
+            credentials: "same-origin"
+        });
+
+        const contentType = response.headers.get("content-type") || "";
+        let data = {};
+
+        if (contentType.includes("application/json")) {
+            data = await response.json();
+        } else {
+            const text = await response.text();
+            if (text) data.detail = text;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || data.message || `Request failed (${response.status}).`
+            );
+        }
+
+        return data;
+    }
+
+    function makeElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) element.className = className;
+        if (text !== undefined && text !== null) {
+            element.textContent = String(text);
+        }
+
+        return element;
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+    }
+
+    function statusClass(status) {
+        if (status === "Verified") return "verified";
+        if (status === "Rejected") return "rejected";
+        return "pending";
+    }
+
+    function addButton(container, text, className, onClick) {
+        const button = makeElement("button", className, text);
+        button.type = "button";
+        button.addEventListener("click", onClick);
+        container.appendChild(button);
+        return button;
+    }
+
+    async function viewDocument(id) {
+        try {
+            // Open the protected document endpoint. It requires an admin session.
+            const response = await fetch(
+                `/api/registered-plates/${encodeURIComponent(id)}/document`,
+                { credentials: "same-origin" }
+            );
+
+            if (!response.ok) {
+                let errorMessage = "Unable to open the OR/CR document.";
+
+                try {
+                    const data = await response.json();
+                    errorMessage = data.detail || errorMessage;
+                } catch (_) {}
+
+                throw new Error(errorMessage);
+            }
+
+            const blob = await response.blob();
+            const objectUrl = URL.createObjectURL(blob);
+            const opened = window.open(objectUrl, "_blank");
+
+            if (!opened) {
+                URL.revokeObjectURL(objectUrl);
+                throw new Error("Your browser blocked the document window. Allow pop-ups and try again.");
+            }
+
+            // Give the browser time to load the document before releasing the URL.
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+
+        } catch (error) {
+            showMessage(error.message, "error");
+        }
+    }
+
+    async function approveRegistration(registration) {
+        const confirmed = window.confirm(
+            `Approve plate ${registration.plate_number} for ${registration.driver_name}?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await apiRequest(
+                `/api/registered-plates/${encodeURIComponent(registration.id)}/approve`,
+                { method: "POST" }
+            );
+
+            showMessage("Plate registration verified successfully.", "success");
+            await loadRegistrations();
+        } catch (error) {
+            showMessage(error.message, "error");
+        }
+    }
+
+    async function rejectRegistration(registration) {
+        const reason = window.prompt(
+            `Enter the reason for rejecting plate ${registration.plate_number}:`
+        );
+
+        if (reason === null) return;
+
+        if (!reason.trim()) {
+            showMessage("A rejection reason is required.", "error");
+            return;
+        }
+
+        if (reason.trim().length > 500) {
+            showMessage("The rejection reason must not exceed 500 characters.", "error");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("reason", reason.trim());
+
+        try {
+            await apiRequest(
+                `/api/registered-plates/${encodeURIComponent(registration.id)}/reject`,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            showMessage("Plate registration rejected.", "success");
+            await loadRegistrations();
+        } catch (error) {
+            showMessage(error.message, "error");
+        }
+    }
+
+    function renderRegistrations(registrations) {
+        tbody.replaceChildren();
+
+        if (!registrations.length) {
+            const row = document.createElement("tr");
+            const cell = makeElement(
+                "td",
+                "empty",
+                "No registrations found for this filter."
+            );
+
+            cell.colSpan = 6;
+            row.appendChild(cell);
+            tbody.appendChild(row);
+            return;
+        }
+
+        registrations.forEach(registration => {
+            const row = document.createElement("tr");
+
+            const plateCell = document.createElement("td");
+            plateCell.appendChild(
+                makeElement("span", "plate", registration.plate_number || "—")
+            );
+
+            const driverCell = document.createElement("td");
+            driverCell.appendChild(
+                makeElement("div", "", registration.driver_name || "—")
+            );
+            driverCell.appendChild(
+                makeElement("small", "", registration.driver_username || "")
+            );
+            driverCell.appendChild(
+                makeElement("div", "", registration.driver_email || "")
+            );
+
+            const submittedCell = makeElement(
+                "td",
+                "",
+                formatDate(registration.submitted_at)
+            );
+
+            const statusCell = document.createElement("td");
+            statusCell.appendChild(
+                makeElement(
+                    "span",
+                    "status " + statusClass(registration.status),
+                    registration.status || "Pending"
+                )
+            );
+
+            const reviewCell = document.createElement("td");
+
+            if (registration.reviewed_by) {
+                reviewCell.appendChild(
+                    makeElement("div", "", "Reviewed by: " + registration.reviewed_by)
+                );
+            }
+
+            if (registration.reviewed_at) {
+                reviewCell.appendChild(
+                    makeElement("div", "", formatDate(registration.reviewed_at))
+                );
+            }
+
+            if (registration.rejection_reason) {
+                reviewCell.appendChild(
+                    makeElement("small", "reason", registration.rejection_reason)
+                );
+            }
+
+            if (!registration.reviewed_by && !registration.rejection_reason) {
+                reviewCell.textContent = "Awaiting review";
+            }
+
+            const actionsCell = document.createElement("td");
+            const actions = makeElement("div", "actions", "");
+
+            addButton(actions, "View OR/CR", "view", () => {
+                viewDocument(registration.id);
+            });
+
+            if (registration.status === "Pending") {
+                addButton(actions, "Approve", "approve", () => {
+                    approveRegistration(registration);
+                });
+
+                addButton(actions, "Reject", "reject", () => {
+                    rejectRegistration(registration);
+                });
+            }
+
+            actionsCell.appendChild(actions);
+
+            row.append(
+                plateCell,
+                driverCell,
+                submittedCell,
+                statusCell,
+                reviewCell,
+                actionsCell
+            );
+
+            tbody.appendChild(row);
+        });
+    }
+
+    async function loadRegistrations() {
+        hideMessage();
+
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Loading...";
+
+        tbody.replaceChildren();
+
+        const loadingRow = document.createElement("tr");
+        const loadingCell = makeElement("td", "empty", "Loading registrations...");
+        loadingCell.colSpan = 6;
+        loadingRow.appendChild(loadingCell);
+        tbody.appendChild(loadingRow);
+
+        try {
+            const status = encodeURIComponent(statusFilter.value);
+            const data = await apiRequest(
+                `/api/registered-plates?status=${status}`
+            );
+
+            renderRegistrations(data.registrations || []);
+        } catch (error) {
+            tbody.replaceChildren();
+
+            const row = document.createElement("tr");
+            const cell = makeElement("td", "empty", error.message);
+            cell.colSpan = 6;
+            row.appendChild(cell);
+            tbody.appendChild(row);
+
+            showMessage(
+                "Could not load registrations. Check your administrator login and the FastAPI terminal.",
+                "error"
+            );
+        } finally {
+            refreshButton.disabled = false;
+            refreshButton.textContent = "Refresh";
+        }
+    }
+
+    statusFilter.addEventListener("change", loadRegistrations);
+    refreshButton.addEventListener("click", loadRegistrations);
+
+    loadRegistrations();
+})();
+</script>
+
+</body>
+</html>

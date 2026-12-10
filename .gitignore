@@ -1,0 +1,89 @@
+﻿# Python environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+!.env.example
+.session_secret
+
+# Private files and backups
+private_documents/
+backup/
+
+# Captured evidence and datasets
+captured_plates/
+captured_violations/
+CCTV_Extracted_Frames/
+helmet_dataset_frames/
+violations/
+output/
+runs/
+
+# AI models
+*.pt
+*.engine
+*.onnx
+
+# Videos and generated images
+*.mp4
+*.avi
+*.mov
+*.jpg
+*.jpeg
+
+# Logs and temporary files
+*.log
+kernel.errors.txt
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors
+.vscode/
+*.code-workspace
+
+# Driver website - deploy later
+TrafficSense_Public_Website/
+
+# Local testing and training scripts
+test.py
+test_rtsp.py
+test_textbee.py
+train.py
+extract_helmet_frames.py
+export_openvino.py
+detect_botsort_id_test.py
+detect_bytetrack_test.py
+detect_sort_test.py
+check_users.py
+add_missing_data.py
+fix.py
+
+# Old or unused detection modules
+mainn.py
+detect.py
+detection.py
+speed.py
+speed_detection.py
+speed_detection2.py
+helmet_detection.py
+plate_detect.py
+plate_detection.py
+plate_detection2.py
+vehicle_detect.py
+trafficsense_detection.py
+
+# Local calibration files
+road_homography.npy
+road_source_points.npy
+calibration.json
+
+# Editor configuration
+.vscode/
+**/.vscode/
+
+sort/data/

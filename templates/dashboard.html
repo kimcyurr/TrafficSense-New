@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TrafficSense – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/base.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/modal.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/sidebar.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/camera.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/violation.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/chart.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/vehicle-monitor.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/camera_2.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/settings.css') }}"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+  <!-- ADD BEFORE closing </body> -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+
+  </head>
+<body>
+
+  <!-- ═══════════════ SIDEBAR ═══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="18" stroke="url(#lg1)" stroke-width="1.5"/>
+          <circle cx="20" cy="20" r="11" stroke="url(#lg1)" stroke-width="1.2" opacity=".7"/>
+          <circle cx="20" cy="20" r="5"  fill="url(#lg1)"/>
+          <defs>
+            <linearGradient id="lg1" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%"   stop-color="#4f8ef7"/>
+              <stop offset="100%" stop-color="#2dd4a0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">Traffic<em>Sense</em></span>
+        <span class="logo-sub">AI Monitoring</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard" title="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="camera" title="Live Camera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>Live Camera</span>
+      </a>
+      <a href="#" class="nav-item" data-page="violations" title="Violations">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+
+    <span>Violations</span>
+
+    <span id="violations-badge" class="violation-count-badge" style="display: none;">0</span>
+</a>
+      <!-- ADD TO sidebar-nav -->
+      <a href="#" class="nav-item" data-page="map" title="Heatmap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+          <line x1="8" y1="2" x2="8" y2="18"/>
+          <line x1="16" y1="6" x2="16" y2="22"/>
+        </svg>
+        <span>Heatmap</span>
+      </a>
+      <a href="#" class="nav-item" data-page="vehicles" title="Vehicles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span>Vehicles</span>
+      </a>
+      <!-- NEW: Plates nav link -->
+      <a href="#" class="nav-item" data-page="plates" title="Plates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <line x1="7" y1="9" x2="17" y2="9"/>
+          <line x1="7" y1="13" x2="13" y2="13"/>
+        </svg>
+        <span>Plates</span>
+      </a>
+     <a href="#" class="nav-item" data-page="registered-plates" title="Registered Plates">
+  <svg viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2">
+    <rect x="3" y="4" width="18" height="16" rx="2"/>
+    <path d="M7 9h10M7 13h6"/>
+    <circle cx="17" cy="16" r="2"/>
+  </svg>
+  <span>Registered Plates</span>
+</a>
+<a href="#" class="nav-item" data-page="feedback" title="Feedback">
+  <svg viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5
+             8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
+             A8.4 8.4 0 0 1 4 11.5
+             8.5 8.5 0 0 1 12.5 3
+             h.5a8.5 8.5 0 0 1 8 8v.5z"/>
+    <path d="M8 10h8M8 14h5"/>
+  </svg>
+  <span>Feedback</span>
+</a>
+<a href="#" class="nav-item" data-page="appeals" title="Appeals">
+    <svg viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l9 4v5c0 5-3.5 8-9 9-5.5-1-9-4-9-9V7l9-4z"/>
+        <path d="M9 12l2 2 4-4"/>
+    </svg>
+    <span>Appeals</span>
+</a>
+      <!-- <a href="#" class="nav-item" data-page="analytics" title="Analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analytics</span>
+      </a> -->
+      <div class="nav-group" data-page="reports">
+    <a href="#" class="nav-item nav-parent" title="Reports"
+      onclick="this.closest('.nav-group').classList.toggle('open'); return false;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Reports</span>
+      <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </a>
+    <div class="nav-submenu">
+      <a href="#" class="nav-item nav-sub" data-page="reports-violations"><span>Violations</span></a>
+      <a href="#" class="nav-item nav-sub" data-page="reports-vehicles"><span>Vehicles</span></a>
+      <a href="#" class="nav-item nav-sub" data-page="reports-plates"><span>Plates</span></a>
+    </div>
+</div>
+</div>
+      <!-- <a href="#" class="nav-item" data-page="alerts" title="Alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+        <span class="nav-badge" id="alert-badge">3</span>
+      </a> -->
+
+<a href="#" class="nav-item" data-page="deleted-violations" title="Deleted Violations">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M19 6l-1 14H6L5 6"/>
+    <path d="M10 11v6M14 11v6"/>
+    <path d="M9 6V4h6v2"/>
+  </svg>
+  <span>Deleted Violations</span>
+</a>
+
+      <a href="#" class="nav-item" data-page="settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+         <a href="/users" class="nav-item" data-page="users" title="Users" onclick="window.location.href='/users'; return false;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Users</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/logout" class="logout-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <main class="main" id="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="breadcrumb">
+          <span class="page-title" id="page-title">Dashboard</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="topbar-date"></div>
+        <div class="live-badge">
+          <span class="live-dot"></span>LIVE
+        </div>
+
+        <div class="notification-wrapper">
+            <button class="notif-btn" id="admin-notif-btn" title="Notifications">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" width="18">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="notif-count" id="admin-notif-count" hidden>0</span>
+            </button>
+
+            <div class="notification-dropdown" id="admin-notif-dropdown" hidden>
+                <div class="notification-header">
+                    <strong>Notifications</strong>
+                    <span id="admin-notif-total">0 unread</span>
+                </div>
+
+                <div id="admin-notif-list" class="notification-list">
+                    <p class="notification-empty">Loading notifications...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-pill">
+          <div class="admin-avatar">A</div>
+          <span>Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ DASHBOARD PAGE ═══ -->
+
+<!-- ═══════════════════════════════════════
+     DASHBOARD PAGE
+     Header remains unchanged.
+═══════════════════════════════════════ -->
+<section class="page active" id="page-dashboard">
+
+    <!-- VIOLATION STATISTICS -->
+    <div class="dashboard-stat-grid">
+
+        <div class="dashboard-stat-card blue">
+            <div class="dashboard-stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" width="25">
+                    <path d="M12 3 3 7v5c0 5 4 8 9 9 5-1 9-4 9-9V7l-9-4z"/>
+                    <path d="M12 8v5m0 3h.01"/>
+                </svg>
+            </div>
+            <div class="dashboard-stat-info">
+                <span class="dashboard-stat-label">TOTAL VIOLATIONS</span>
+                <span class="dashboard-stat-value" id="stat-total-violations">0</span>
+                <span class="dashboard-stat-sub">All recorded violations</span>
+            </div>
+        </div>
+
+        <div class="dashboard-stat-card orange">
+            <div class="dashboard-stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" width="25">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </div>
+            <div class="dashboard-stat-info">
+                <span class="dashboard-stat-label">PENDING REVIEW</span>
+                <span class="dashboard-stat-value" id="stat-pending">0</span>
+                <span class="dashboard-stat-sub">Awaiting admin review</span>
+            </div>
+        </div>
+
+        <div class="dashboard-stat-card green">
+            <div class="dashboard-stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" width="25">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m8 12 3 3 5-6"/>
+                </svg>
+            </div>
+            <div class="dashboard-stat-info">
+                <span class="dashboard-stat-label">CONFIRMED</span>
+                <span class="dashboard-stat-value" id="stat-confirmed">0</span>
+                <span class="dashboard-stat-sub">Verified violations</span>
+            </div>
+        </div>
+
+        <div class="dashboard-stat-card red">
+            <div class="dashboard-stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" width="25">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m9 9 6 6m0-6-6 6"/>
+                </svg>
+            </div>
+            <div class="dashboard-stat-info">
+                <span class="dashboard-stat-label">DISMISSED</span>
+                <span class="dashboard-stat-value" id="stat-dismissed">0</span>
+                <span class="dashboard-stat-sub">Dismissed violations</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DASHBOARD ANALYTICS -->
+    <div class="dashboard-analytics-grid">
+
+        <!-- VIOLATIONS OVERVIEW -->
+        <div class="panel dashboard-analytics-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="panel-title">Violations Overview</span>
+                    <p class="dashboard-panel-subtitle">
+                        Distribution by violation type
+                    </p>
+                </div>
+            </div>
+
+            <div class="donut-wrap">
+                <canvas id="donut-chart" width="160" height="160"></canvas>
+
+                <div class="donut-center">
+                    <span class="donut-total-label">TOTAL</span>
+                    <span class="donut-total-val" id="donut-total">0</span>
+                </div>
+            </div>
+
+            <div class="donut-legend">
+                <div class="dl-item">
+                    <span class="dl-dot" style="background:#e05252"></span>
+                    <span>No Helmet</span>
+                    <span class="dl-val" id="dl-helmet">0</span>
+                </div>
+
+                <div class="dl-item">
+                    <span class="dl-dot" style="background:#f5a623"></span>
+                    <span>Overspeeding</span>
+                    <span class="dl-val" id="dl-speed">0</span>
+                </div>
+
+                <!-- <div class="dl-item">
+                    <span class="dl-dot" style="background:#4f8ef7"></span>
+                    <span>No Plate</span>
+                    <span class="dl-val" id="dl-plate">0</span>
+                </div> -->
+                <div class="stat-card">
+  <div class="stat-icon" style="background:rgba(224,82,82,.12);">
+    <i class="fas fa-trash-alt" style="color:#e05252;"></i>
+  </div>
+
+  <div class="stat-info">
+    <span class="stat-label">Deleted Violations</span>
+    <span class="stat-value" id="stat-deleted-violations">0</span>
+  </div>
+</div>
+            </div>
+        </div>
+
+        <!-- TRAFFIC STATUS -->
+        <div class="panel dashboard-traffic-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="panel-title">Traffic Status</span>
+                    <p class="dashboard-panel-subtitle">
+                        Traffic speed monitoring
+                    </p>
+                </div>
+                <span class="traffic-indicator">
+                    <span class="live-dot small"></span>
+                    MONITORING
+                </span>
+            </div>
+
+            <div class="traffic-status-badge" id="traffic-badge">
+                NORMAL
+            </div>
+
+            <div class="traffic-speed-row">
+                <span class="ts-label">Average Speed</span>
+                <span class="ts-val" id="avg-speed">-- km/h</span>
+            </div>
+            <div class="traffic-speed-row">
+              <span class="ts-label">Current Vehicle Speed</span>
+              <span class="ts-val" id="current-speed">-- km/h</span>
+          </div>
+
+          <div class="traffic-speed-row">
+              <span class="ts-label">Speed Limit</span>
+              <span class="ts-val" id="speed-limit">40 km/h</span>
+          </div>
+
+            <div class="dashboard-speed-chart">
+                <div class="dashboard-chart-label">SPEED ACTIVITY</div>
+                <canvas id="speed-sparkline" height="100"></canvas>
+            </div>
+
+            <div class="dashboard-traffic-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" width="16">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 11v5m0-8h.01"/>
+                </svg>
+                <span>Based on available speed monitoring data.</span>
+            </div>
+        </div>
+
+    </div>
+
+<!-- VIOLATION TRENDS -->
+<div class="panel trends-panel">
+  <div class="panel-header">
+    <div>
+      <span class="panel-title">Violation Trends</span>
+      <p class="panel-subtitle">
+        Monitor violation detections over time
+      </p>
+    </div>
+
+    <div class="filter-row">
+      <select id="trend-range"
+              onchange="changeTrendRange(this.value)">
+        <option value="today">Today</option>
+        <option value="hour">Last Hour</option>
+        <option value="all">All Time</option>
+      </select>
+
+      <button class="apply-btn"
+              type="button"
+              onclick="refreshTrends()">
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="trends-chart-container">
+    <canvas id="trends-chart"></canvas>
+  </div>
+</div>
+
+    <!-- RECENT VIOLATIONS -->
+    <div class="panel table-panel dashboard-recent-panel">
+
+        <div class="panel-header">
+            <div>
+                <span class="panel-title">Recent Violations</span>
+                <p class="dashboard-panel-subtitle">
+                    Latest detected traffic violations
+                </p>
+            </div>
+
+            <button class="view-all-btn"
+                onclick="goToPage('violations')">
+                View All &rsaquo;
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table class="viol-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Plate Number</th>
+                        <th>Location</th>
+                        <th>Violation Type</th>
+                        <th>Confidence</th>
+                        <th>Review Status</th>
+                        <th>Reviewed By</th>
+                        <th>Evidence</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="viol-tbody">
+                    <tr>
+                        <td colspan="10" class="empty-row">
+                            Loading violations...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+
+    <!-- ═══ LIVE CAMERA PAGE ═══ -->
+<section class="page" id="page-camera">
+  <div class="panel" style="flex:1">
+    <div class="panel-header">
+      <span class="panel-title">Live Camera Feed</span>
+      <span class="cam-id"><span class="live-dot small"></span> CAM-01 · ACTIVE</span>
+    </div>
+
+    <!-- Camera grid (replaces the single #cam-feed-full image) -->
+    <div id="live-monitor">
+      <div class="lm-toolbar">
+        <div class="lm-field">
+          <label for="lm-select">Camera</label>
+          <select id="lm-select"></select>
+        </div>
+        <button id="lm-grid-btn" class="lm-btn lm-btn-primary" type="button">2x2 Grid</button>
+        <button id="lm-view-btn" class="lm-btn" type="button">View Camera</button>
+        <span id="lm-live" class="lm-pill">Live</span>
+      </div>
+      <div class="lm-speed-settings">
+  <div class="lm-speed-heading">
+    <strong>Camera Speed Limits</strong>
+    <span>Configure each camera independently</span>
+  </div>
+
+  <div class="lm-speed-controls">
+    <div>
+      <label for="lm-speed-camera">Select Camera</label>
+      <select id="lm-speed-camera">
+        <option value="CAMERA-01">CAMERA-01 · USTP Mobod</option>
+        <option value="CAMERA-02">CAMERA-02 · Oroquieta City Plaza</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="lm-speed-value">Speed Limit (km/h)</label>
+      <input
+        type="number"
+        id="lm-speed-value"
+        min="5"
+        max="200"
+        step="1"
+        value="60"
+      >
+    </div>
+
+    <button id="lm-speed-save" type="button" class="lm-btn lm-btn-primary">
+      Save Speed Limit
+    </button>
+  </div>
+
+  <p id="lm-speed-status" role="status">
+    Loading camera speed limits...
+  </p>
+</div>
+      <h3 id="lm-title" class="lm-subtitle">Camera Grid View</h3>
+      <div id="lm-grid" class="lm-grid"></div>
+    </div>
+
+    <!-- Your existing stats row, unchanged -->
+    <div class="cam-stats-row" style="margin-top:1rem">
+      <div class="cam-stat-item"><span class="csi-label">Motorcycles</span><span class="csi-val" id="fc-moto">--</span></div>
+      <div class="cam-stat-item"><span class="csi-label">Cars</span><span class="csi-val" id="fc-cars">--</span></div>
+      <div class="cam-stat-item"><span class="csi-label">Trucks</span><span class="csi-val" id="fc-trucks">--</span></div>
+      <div class="cam-stat-item"><span class="csi-label">No Helmet</span><span class="csi-val red" id="fc-helmet">--</span></div>
+      <div class="cam-stat-item"><span class="csi-label">Status</span><span class="csi-val green" id="fc-status">--</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-violations">
+  <div class="panel" style="flex:1">
+    <div class="panel-header">
+      <span class="panel-title">All Violations</span>
+      <div class="filter-row">
+        <select class="filter-select" id="filter-type">
+          <option value="">All Types</option>
+          <option value="No Helmet">No Helmet</option>
+          <option value="Overspeeding">Overspeeding</option>
+        </select>
+        <input type="date" class="filter-select" id="filter-date"/>
+        <button class="apply-btn" onclick="applyFilters()">Apply</button>
+        <button
+    class="act-btn delete"
+    id="bulk-delete-btn"
+    type="button"
+    onclick="deleteSelectedViolations()"
+    style="display:none;"
+>
+    🗑 Delete Selected (<span id="selected-count">0</span>)
+</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="viol-table">
+        <thead>
+          <tr>
+            <th>
+            <input
+                type="checkbox"
+                id="select-all-violations"
+                title="Select all violations"
+                onchange="toggleSelectAllViolations(this.checked)"
+            >
+        </th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Plate Number</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Confidence</th>
+            <th>Review Status</th>
+            <th>Reviewed By</th>
+            <th>Evidence</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="all-viol-tbody">
+          <tr>
+            <td colspan="10" class="empty-row">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+  <div id="violation-modal" class="modal-overlay" style="display:none" onclick="closeViolationModal(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">Violation Evidence</span>
+        <button class="modal-close" onclick="closeViolationModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-info">
+        <div class="info-card"><span class="info-label">ID Number</span><span class="info-value" id="modal-id">—</span></div>
+        <div class="info-card"><span class="info-label">Address</span><span class="info-value" id="modal-place">—</span></div>
+        <div class="info-card"><span class="info-label">Classification</span><span class="info-value" id="modal-type">—</span></div>
+        <div class="info-card"><span class="info-label">Detected At</span><span class="info-value" id="modal-time">—</span></div>
+      </div>
+
+      <div class="modal-image-wrap">
+        <img id="modal-image" alt="Violation evidence" />
+      </div>
+
+      <div class="modal-info modal-info-3">
+        <div class="info-card"><span class="info-label">Plate Number</span><span class="info-value" id="modal-vehicle">—</span></div>
+        <div class="info-card"><span class="info-label">Confidence</span><span class="info-value" id="modal-confidence">—</span></div>
+        <div class="info-card"><span class="info-label">Review Status</span><span class="info-value" id="modal-review">—</span></div>
+      </div>
+    </div>
+    <!-- Plate Number Correction -->
+<div class="plate-correction-section">
+  <div class="correction-heading">
+    <div>
+      <h3>Plate Number Correction</h3>
+      <p>Compare the detected plate with the evidence image.</p>
+      <span id="plate-correction-status" class="correction-status">
+  Not corrected
+</span>
+    </div>
+  </div>
+
+  <div class="correction-fields">
+    <div class="correction-field">
+      <label for="modal-original-plate">Original OCR Plate</label>
+      <input
+        type="text"
+        id="modal-original-plate"
+        readonly
+        placeholder="No detected plate"
+      />
+    </div>
+
+    <div class="correction-field">
+      <label for="modal-corrected-plate">Correct Plate Number</label>
+      <input
+        type="text"
+        id="modal-corrected-plate"
+        placeholder="Enter the correct plate number"
+        maxlength="15"
+      />
+    </div>
+
+    <div class="correction-field correction-full">
+      <label for="modal-correction-reason">Reason for Correction</label>
+      <textarea
+        id="modal-correction-reason"
+        rows="2"
+        placeholder="Example: OCR misread digit 8 as digit 6."
+      ></textarea>
+    </div>
+  </div>
+
+  <div class="correction-actions">
+    <button
+      type="button"
+      class="apply-btn"
+      id="save-plate-correction"
+    >
+      Save Plate Correction
+    </button>
+    <span id="plate-correction-message"></span>
+  </div>
+</div>
+
+</div>
+
+
+
+
+    <!-- ═══ MAP PAGE ═══ -->
+    <section class="page" id="page-map">
+      <div class="panel" style="flex:1">
+        <div class="panel-header">
+          <span class="panel-title">Violation Heatmap</span>
+          <div style="display:flex; gap:.5rem; align-items:center;">
+            <select class="filter-select" id="map-filter-type">
+    <option value="all">All Violations</option>
+    <option value="no_helmet">No Helmet</option>
+    <option value="overspeeding">Overspeeding</option>
+</select>
+            <button class="apply-btn" onclick="refreshHeatmap()">Refresh</button>
+            <button class="apply-btn" onclick="resetMapView()">Reset View</button>
+          </div>
+        </div>
+        <div id="violation-map" style="height:500px; border-radius:8px;"></div>
+        <div class="map-legend" style="margin-top:.75rem; display:flex; align-items:center; gap:1rem;">
+          <span style="font-size:.75rem; color:var(--text-muted)">Intensity:</span>
+          <div style="display:flex; align-items:center; gap:.5rem;">
+            <div style="width:100px; height:10px; border-radius:5px;
+                background:linear-gradient(to right, #1a6fa8, #f5c842, #e05252);"></div>
+            <span style="font-size:.72rem; color:var(--text-muted)">Low → High</span>
+          </div>
+          <span class="cam-id" style="margin-left:auto">
+            <span class="live-dot small"></span>
+            CAM-01 · USTP Mobod, Oroquieta City
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PLATES PAGE ═══ -->
+    <section class="page" id="page-plates">
+      <div class="panel" style="flex:1">
+        <div class="panel-header">
+          <span class="panel-title">Captured Plates</span>
+          <div class="filter-row">
+            <input type="text" class="filter-select" id="plate-search" placeholder="Search plate number..."/>
+            <input type="date" class="filter-select" id="plate-filter-date"/>
+            <button class="apply-btn" onclick="applyPlateFilters()">Apply</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="viol-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Plate Number</th>
+                <th>Track ID</th>
+                <th>Confidence</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="plates-tbody">
+              <tr><td colspan="7" class="empty-row">Loading plates...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ REGISTERED PLATES PAGE ═══ -->
+<section class="page" id="page-registered-plates">
+  <div class="panel" style="flex:1">
+
+    <div class="panel-header">
+      <span class="panel-title">Driver Plate Registrations</span>
+
+      <div class="filter-row">
+        <input
+          type="text"
+          class="filter-select"
+          id="registered-plate-search"
+          placeholder="Search plate or driver..."
+        />
+
+        <select class="filter-select" id="registered-plate-status">
+          <option value="all">All Registrations</option>
+          <option value="Pending">Pending</option>
+          <option value="Verified">Verified</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+
+        <button class="apply-btn" id="registered-plate-refresh" type="button">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="viol-table">
+        <thead>
+          <tr>
+            <th>Plate Number</th>
+            <th>Driver Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Date Submitted</th>
+            <th>Status</th>
+            <th>OR/CR Document</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="registered-plates-tbody">
+          <tr>
+            <td colspan="8" class="empty-row">
+              Loading registered plates...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- Selected Registered Plate Details -->
+    <div id="registered-plate-details" class="panel hidden" style="margin-top:20px;">
+
+    <div class="panel-header">
+        <span class="panel-title">Registered Plate Details</span>
+
+        <button class="apply-btn" id="close-plate-details" type="button">
+            Close
+        </button>
+    </div>
+
+    <div id="registered-plate-info"></div>
+
+    <div id="registered-plate-violation-summary"></div>
+
+    <h3 style="margin-top:25px;">Violation History</h3>
+
+    <div id="registered-plate-violations">
+        <p class="empty-row">Select a registered plate to view violations.</p>
+    </div>
+
+    </div>
+
+    <p id="registered-plates-message" role="status"></p>
+
+  </div>
+</section>
+
+
+<section class="page" id="page-feedback">
+  <div class="panel" style="flex:1">
+
+    <div class="panel-header">
+      <span class="panel-title">Driver Feedback</span>
+
+      <div class="filter-row">
+        <select class="filter-select" id="feedback-filter">
+          <option value="all">All Feedback</option>
+          <option value="Pending">Pending</option>
+          <option value="Accepted">Accepted</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+
+        <button class="apply-btn" onclick="loadAdminFeedback()">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="viol-table">
+        <thead>
+          <tr>
+            <th>Date Submitted</th>
+            <th>Driver</th>
+            <th>Category</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="admin-feedback-tbody">
+          <tr>
+            <td colspan="6" class="empty-row">Loading feedback...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+<!-- Feedback Review Modal -->
+<div
+  id="feedback-modal"
+  class="modal-overlay"
+  style="display:none"
+  onclick="closeFeedbackModal(event)"
+>
+  <div class="modal-card">
+
+    <div class="modal-head">
+      <span class="modal-title">Feedback Details</span>
+
+      <button
+        class="modal-close"
+        onclick="closeFeedbackModal()"
+        aria-label="Close"
+      >✕</button>
+    </div>
+
+    <div class="modal-info">
+
+      <div class="info-card">
+        <span class="info-label">Driver</span>
+        <span class="info-value" id="feedback-driver">—</span>
+      </div>
+
+      <div class="info-card">
+        <span class="info-label">Category</span>
+        <span class="info-value" id="feedback-category">—</span>
+      </div>
+
+      <div class="info-card">
+        <span class="info-label">Date Submitted</span>
+        <span class="info-value" id="feedback-date">—</span>
+      </div>
+
+      <div class="info-card">
+        <span class="info-label">Status</span>
+        <span class="info-value" id="feedback-status">—</span>
+      </div>
+
+    </div>
+
+    <div class="plate-correction-section">
+
+      <h3 id="feedback-subject">Feedback Subject</h3>
+
+      <p
+        id="feedback-message"
+        style="white-space:pre-wrap; overflow-wrap:anywhere"
+      ></p>
+
+      <div class="correction-fields">
+        <div class="correction-field correction-full">
+
+          <label for="feedback-admin-response">
+            Admin Response (Optional)
+          </label>
+
+          <textarea
+            id="feedback-admin-response"
+            rows="4"
+            maxlength="2000"
+            placeholder="Write a response to the driver..."
+          ></textarea>
+
+        </div>
+      </div>
+
+      <div class="correction-actions">
+
+        <button
+          type="button"
+          class="apply-btn"
+          id="accept-feedback-btn"
+          onclick="reviewAdminFeedback('Accepted')"
+        >
+          Accept Feedback
+        </button>
+
+        <button
+          type="button"
+          class="apply-btn"
+          id="reject-feedback-btn"
+          onclick="reviewAdminFeedback('Rejected')"
+        >
+          Reject Feedback
+        </button>
+
+        <span id="feedback-review-message"></span>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<section class="page" id="page-appeals">
+
+    <div class="panel" style="flex:1">
+
+        <div class="panel-header">
+            <span class="panel-title">Driver Appeals</span>
+
+            <div class="filter-row">
+                <select class="filter-select" id="appeal-filter">
+                    <option value="all">All Appeals</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Accepted">Accepted</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+
+                <button class="apply-btn" onclick="loadAdminAppeals()">
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="viol-table">
+                <thead>
+                    <tr>
+                        <th>Date Submitted</th>
+                        <th>Driver</th>
+                        <th>Violation ID</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="admin-appeals-tbody">
+                    <tr>
+                        <td colspan="6" class="empty-row">
+                            Loading appeals...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+<div id="appeal-modal" class="modal-overlay"
+     style="display:none"
+     onclick="closeAppealModal(event)">
+
+    <div class="modal-card">
+
+        <div class="modal-head">
+            <span class="modal-title">Appeal Details</span>
+
+            <button class="modal-close"
+                    onclick="closeAppealModal()">
+                ✕
+            </button>
+        </div>
+
+        <div class="modal-info">
+
+            <div class="info-card">
+                <span class="info-label">Driver</span>
+                <span class="info-value" id="appeal-driver">—</span>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Date Submitted</span>
+                <span class="info-value" id="appeal-date">—</span>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Appeal Status</span>
+                <span class="info-value" id="appeal-status">—</span>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Violation Type</span>
+                <span class="info-value" id="appeal-violation-type">—</span>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Plate Number</span>
+                <span class="info-value" id="appeal-plate">—</span>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Location</span>
+                <span class="info-value" id="appeal-location">—</span>
+            </div>
+
+        </div>
+
+        <div class="plate-correction-section">
+
+            <h3>Driver's Appeal Reason</h3>
+
+            <p id="appeal-reason"
+               style="white-space:pre-wrap; overflow-wrap:anywhere;">
+            </p>
+
+            <h3>Original Violation Evidence</h3>
+
+            <img id="appeal-evidence"
+                 src=""
+                 alt="Violation Evidence"
+                 style="display:none; width:100%; max-height:350px;
+                        object-fit:contain; border-radius:10px;">
+
+            <p id="appeal-no-evidence">No evidence image available.</p>
+
+            <div class="correction-fields">
+
+                <div class="correction-field correction-full">
+                    <label for="appeal-admin-decision">
+                        Admin Response (Optional)
+                    </label>
+
+                    <textarea id="appeal-admin-decision"
+                              rows="4"
+                              maxlength="2000"
+                              placeholder="Write your decision or explanation...">
+                    </textarea>
+                </div>
+
+            </div>
+
+            <div class="correction-actions">
+
+                <button type="button"
+                        class="apply-btn"
+                        id="accept-appeal-btn"
+                        onclick="reviewAdminAppeal('Accepted')">
+                    Accept Appeal
+                </button>
+
+                <button type="button"
+                        class="apply-btn"
+                        id="reject-appeal-btn"
+                        onclick="reviewAdminAppeal('Rejected')">
+                    Reject Appeal
+                </button>
+
+                <span id="appeal-review-message"></span>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+ <!-- ═══ VEHICLES PAGE ═══ -->
+<section class="page" id="page-vehicles">
+  <div class="vehicle-monitor">
+    <div class="date-filter-row">
+    <input type="date" id="vehicle-date-picker" class="filter-select">
+    <button class="apply-btn" onclick="loadVehicleMonitor()">View</button>
+    <button class="apply-btn" onclick="resetToToday()">Today</button>
+  </div>
+    <!-- Camera feed -->
+    <div class="camera-feed-card">
+      <img id="cam-stream" src="/video_feed" alt="Live Feed" onerror="camError()"/>
+    </div>
+
+    <!-- Categorized counts -->
+   <!-- Categorized counts -->
+<div class="vehicle-count-card">
+  <div class="count-header">
+    <span>Total Uniquely Identified Objects</span>
+    <span id="total-count" class="total-badge">0</span>
+  </div>
+  <div id="vehicle-count-rows"><!-- rows injected by JS --></div>
+</div>
+
+    <!-- Trend graph -->
+    <div class="vehicle-graph-card">
+      <canvas id="vehicleTrendChart"></canvas>
+    </div>
+  </div>
+</section>
+
+    <!-- ═══ ANALYTICS PAGE ═══ -->
+      <section class="page" id="page-analytics">
+  <div class="panel" style="height:500px; overflow:hidden;">
+    <div class="panel-header">
+      <span class="panel-title">Violation Trends</span>
+      <div style="display:flex; gap:.5rem; align-items:center;">
+        <select id="trend-range" class="filter-select" onchange="changeTrendRange(this.value)">
+          <option value="all">All Time</option>
+          <option value="today">Today</option>
+          <option value="hour">Last Hour</option>
+        </select>
+        <button class="apply-btn" onclick="refreshTrends()">Refresh</button>
+      </div>
+    </div>
+    <div style="position:relative; height:400px;">
+      <canvas id="trends-chart"></canvas>
+    </div>
+  </div>
+</section>
+
+    <!-- ═══ ALERTS PAGE ═══ -->
+    <section class="page" id="page-alerts">
+      <div class="panel" style="flex:1">
+        <div class="panel-header"><span class="panel-title">Recent Alerts</span></div>
+        <div id="alerts-list" class="alerts-list"></div>
+      </div>
+    </section>
+
+    <!-- ═══ SETTINGS / REPORTS / USERS pages (placeholder) ═══ -->
+    <section class="page" id="page-reports-violations">
+  <div class="panel" style="flex:1">
+    <div class="panel-header">
+      <span class="panel-title">Violations Report</span>
+      <div class="filter-row">
+        <input type="date" class="filter-select" id="rpt-violations-from"/>
+        <input type="date" class="filter-select" id="rpt-violations-to"/>
+        <select class="filter-select" id="rpt-violations-type" onchange="loadReport('violations')"><option value="">All Types</option></select>
+<select class="filter-select" id="rpt-violations-status" onchange="loadReport('violations')"><option value="">All Statuses</option></select>
+        <button class="apply-btn" onclick="loadReport('violations')">Generate</button>
+        <button class="apply-btn" onclick="exportReport('violations')">Export CSV</button>
+      </div>
+    </div>
+    <div class="stat-cards" id="rpt-violations-cards"></div>
+    <div class="rpt-count" id="rpt-violations-count"></div>
+    <div class="table-wrap"><table class="viol-table">
+      <thead id="rpt-violations-head"></thead><tbody id="rpt-violations-body"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="page" id="page-reports-vehicles">
+  <div class="panel" style="flex:1">
+    <div class="panel-header">
+      <span class="panel-title">Vehicles Report</span>
+      <div class="filter-row">
+        <select class="filter-select" id="rpt-vehicles-range">
+          <option value="day">Day</option>
+          <option value="week">Week</option>
+          <option value="month">Month</option>
+        </select>
+        <input type="date" class="filter-select" id="rpt-vehicles-date"/>
+        <button class="apply-btn" onclick="loadReport('vehicles')">Generate</button>
+        <button class="apply-btn" onclick="exportReport('vehicles')">Export CSV</button>
+      </div>
+    </div>
+    <div class="stat-cards" id="rpt-vehicles-cards"></div>
+    <div class="rpt-count" id="rpt-vehicles-count"></div>
+    <div class="table-wrap"><table class="viol-table">
+      <thead id="rpt-vehicles-head"></thead><tbody id="rpt-vehicles-body"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="page" id="page-reports-plates">
+  <div class="panel" style="flex:1">
+    <div class="panel-header">
+      <span class="panel-title">Plates Report</span>
+      <div class="filter-row">
+        <input type="date" class="filter-select" id="rpt-plates-from"/>
+        <input type="date" class="filter-select" id="rpt-plates-to"/>
+        <button class="apply-btn" onclick="loadReport('plates')">Generate</button>
+        <button class="apply-btn" onclick="exportReport('plates')">Export CSV</button>
+      </div>
+    </div>
+    <div class="rpt-count" id="rpt-plates-count"></div>
+    <div class="table-wrap"><table class="viol-table">
+      <thead id="rpt-plates-head"></thead><tbody id="rpt-plates-body"></tbody>
+    </table></div>
+  </div>
+</section>
+
+
+<!-- DELETED VIOLATIONS PAGE -->
+<section class="page" id="page-deleted-violations">
+  <div class="panel" style="flex:1">
+
+    <div class="panel-header">
+      <span class="panel-title">Deleted Violations</span>
+
+      <button class="apply-btn" onclick="fetchDeletedViolations()">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="viol-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Plate Number</th>
+            <th>Location</th>
+            <th>Violation Type</th>
+            <th>Review Status</th>
+            <th>Deleted At</th>
+            <th>Deleted By</th>
+            <th>Evidence</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="deleted-viol-tbody">
+          <tr>
+            <td colspan="10" class="empty-row">
+              Loading deleted violations...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+
+<section class="page" id="page-settings">
+  <div class="panel" style="flex:1">
+
+    <div class="panel-header">
+      <span class="panel-title">Settings</span>
+
+      <div class="filter-row">
+
+        <button class="apply-btn st-tab" data-tab="log" type="button">
+          Activity Log
+        </button>
+        <button class="apply-btn st-tab" data-tab="sys" type="button">
+          System Status
+        </button>
+        <button class="apply-btn st-tab" data-tab="account" type="button" hidden>
+          Account
+        </button>
+      </div>
+    </div>
+
+    <!-- DETECTION SETTINGS -->
+    <!-- <div class="st-pane" id="st-det">
+      <p class="st-note">
+        Saved values are stored now. Detection will use them once the detection script is connected to these settings.
+      </p>
+
+      <form id="st-form">
+        <div class="st-field">
+          <label for="st-conf_violation">
+            Violation confidence
+            <output id="st-o-conf_violation"></output>
+          </label>
+          <input type="range" id="st-conf_violation" min="0.05" max="0.95" step="0.05">
+          <small>Higher means fewer, more certain violations.</small>
+        </div>
+
+        <div class="st-field">
+          <label for="st-conf_vehicle">
+            Vehicle confidence
+            <output id="st-o-conf_vehicle"></output>
+          </label>
+          <input type="range" id="st-conf_vehicle" min="0.05" max="0.95" step="0.05">
+        </div>
+
+        <div class="st-field">
+          <label for="st-conf_plate">
+            Plate confidence
+            <output id="st-o-conf_plate"></output>
+          </label>
+          <input type="range" id="st-conf_plate" min="0.05" max="0.95" step="0.05">
+        </div>
+
+        <div class="st-field">
+          <label for="st-plate_votes_required">
+            Plate reads needed to confirm
+          </label>
+          <input type="number" id="st-plate_votes_required" min="1" max="10" step="1">
+          <small>How many matching OCR reads lock in a plate number.</small>
+        </div>
+
+        <div class="st-field">
+          <label for="st-duplicate_cooldown_sec">
+            Duplicate window (seconds)
+          </label>
+          <input type="number" id="st-duplicate_cooldown_sec" min="0" max="600" step="1">
+          <small>Ignore repeat violations from the same vehicle within this time.</small>
+        </div>
+
+        <button class="apply-btn" type="submit">Save changes</button>
+        <span class="st-msg" id="st-det-msg" role="status"></span>
+      </form>
+    </div> -->
+
+    <!-- ACTIVITY LOG -->
+    <div class="st-pane" id="st-log" hidden>
+      <button class="apply-btn" id="st-log-refresh" type="button">Refresh</button>
+      <span class="st-msg" id="st-log-msg" role="status"></span>
+
+      <div class="table-wrap">
+        <table class="viol-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>User</th>
+              <th>Action</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="st-log-body">
+            <tr>
+              <td colspan="4" class="empty-row">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SYSTEM STATUS -->
+    <div class="st-pane" id="st-sys" hidden>
+      <button class="apply-btn" id="st-sys-refresh" type="button">Refresh</button>
+      <span class="st-msg" id="st-sys-msg" role="status"></span>
+
+      <dl class="st-status">
+        <dt>Database</dt><dd id="st-s-db">–</dd>
+        <dt>Detection</dt><dd id="st-s-det">–</dd>
+        <dt>Plate images</dt><dd id="st-s-plates">–</dd>
+        <dt>Violation images</dt><dd id="st-s-viol">–</dd>
+      </dl>
+    </div>
+
+    <!-- ENFORCER ACCOUNT / CHANGE PASSWORD -->
+
+<div class="st-pane" id="st-account" hidden>
+  <div class="account-settings">
+
+    <div class="account-heading">
+      <div class="account-icon">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <h2>Account Security</h2>
+        <p>Manage your password and keep your Enforcer account secure.</p>
+      </div>
+    </div>
+
+    <div class="password-card">
+      <div class="password-card-heading">
+        <div>
+          <h3>Change Password</h3>
+          <p>Update your password to protect your account.</p>
+        </div>
+        <i class="fa-solid fa-lock"></i>
+      </div>
+
+      <form id="enforcer-password-form">
+
+        <div class="password-field">
+          <label for="enforcer-current-password">Current Password</label>
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="enforcer-current-password"
+              name="current_password"
+              placeholder="Enter your current password"
+              autocomplete="current-password"
+              required
+            >
+            <button type="button" class="password-toggle"
+              data-target="enforcer-current-password"
+              aria-label="Show current password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="password-field">
+          <label for="enforcer-new-password">New Password</label>
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="enforcer-new-password"
+              name="new_password"
+              placeholder="Enter your new password"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            >
+            <button type="button" class="password-toggle"
+              data-target="enforcer-new-password"
+              aria-label="Show new password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <small>Use at least 8 characters.</small>
+        </div>
+
+        <div class="password-field">
+          <label for="enforcer-confirm-password">Confirm New Password</label>
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="enforcer-confirm-password"
+              name="confirm_password"
+              placeholder="Re-enter your new password"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            >
+            <button type="button" class="password-toggle"
+              data-target="enforcer-confirm-password"
+              aria-label="Show confirmed password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="password-requirement">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Your new password must be at least 8 characters and different from your current password.</span>
+        </div>
+
+        <div class="password-actions">
+          <button class="password-submit" type="submit">
+            <i class="fa-solid fa-lock"></i>
+            Update Password
+          </button>
+        </div>
+
+        <p id="enforcer-password-msg" class="st-msg" role="status"></p>
+
+      </form>
+    </div>
+
+    <div class="security-note">
+      <i class="fa-solid fa-shield-halved"></i>
+      <div>
+        <strong>Keep your account secure</strong>
+        <p>Never share your password with other people.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+  </div>
+</section>
+
+
+  </main>
+  <!-- Pass user role to JavaScript -->
+<!-- <script>
+
+  const CURRENT_USER = {
+    username: "{{ user.username }}",
+    role:     "{{ user.role }}",
+    name:     "{{ user.name }}"
+  }; -->
+<script>
+    window.CURRENT_USER = {
+        username: "{{ user.username }}",
+        role: "{{ user.role }}",
+        name: "{{ user.name }}"
+    };
+
+    const CURRENT_USER = window.CURRENT_USER;
+
+  // HIDE NAV ITEMS BASED ON ROLE
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // ADMIN ONLY — hide users nav for non-admin
+    if (CURRENT_USER.role !== 'admin') {
+      const usersNav = document.querySelector('[data-page="users"]');
+      if (usersNav) usersNav.style.display = 'none';
+
+      // const settingsNav = document.querySelector('[data-page="settings"]');
+      // if (settingsNav) settingsNav.style.display = 'none';
+
+const restrictedPages = [
+  'dashboard',
+  'map',
+  'vehicles',
+  'analytics',
+  'reports',
+  'feedback',
+  'appeals',
+  'deleted-violations',
+  'registered-plates'
+];
+
+restrictedPages.forEach((page) => {
+  const nav = document.querySelector(
+    `[data-page="${page}"]`
+  );
+  const section = document.getElementById(
+    `page-${page}`
+  );
+
+  if (nav) nav.style.display = 'none';
+  if (section) section.style.display = 'none';
+});
+
+
+const violationsNav = document.querySelector(
+  '[data-page="violations"]'
+);
+
+if (violationsNav) {
+  violationsNav.click();
+}
+
+    }
+
+    // VIEWER ONLY — hide action buttons
+    // ENFORCER — hide Delete and Restore buttons only
+if (CURRENT_USER.role === 'enforcer') {
+  document.querySelectorAll('.act-btn.delete, .act-btn.restore').forEach(btn => {
+    btn.style.display = 'none';
+  });
+}
+
+    // SHOW USERNAME IN TOPBAR
+    const adminPill = document.querySelector('.admin-pill span');
+    if (adminPill) adminPill.textContent = CURRENT_USER.name;
+
+    const adminAvatar = document.querySelector('.admin-avatar');
+    if (adminAvatar) adminAvatar.textContent = CURRENT_USER.name[0].toUpperCase();
+  });
+</script>
+
+  <!-- ADD AFTER Chart.js CDN -->
+ <!-- Hammer.js dependency -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+
+<!-- Chart.js must load first -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+<!-- Zoom plugin loads after Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
+  <script src="{{ url_for('static', path='js/sidebar.js') }}"></script>
+  <script src="{{ url_for('static', path='js/reports.js') }}"></script>
+  <script src="{{ url_for('static', path='js/camera.js') }}"></script>
+  <script src="{{ url_for('static', path='js/chart.js') }}"></script>
+  <script src="{{ url_for('static', path='js/websocket.js') }}"></script>
+  <script src="{{ url_for('static', path='js/violations.js') }}"></script>
+
+  <script src="{{ url_for('static', path='js/camera_2.js') }}"></script>
+  <script src="{{ url_for('static', path='js/map.js') }}"></script>
+  <!-- <script src="/static/map.js?v=2"></script> -->
+  <!-- NEW: plate.js loader -->
+  <script src="{{ url_for('static', path='js/plate.js') }}"></script>
+  <script src="{{ url_for('static', path='js/dashboard.js') }}"></script>
+  <script src="{{ url_for('static', path='js/Vehicle.js') }}"></script>
+  <script src="{{ url_for('static', path='js/vehicle_monitor.js') }}"></script>
+  <script src="{{ url_for('static', path='js/settings.js') }}"></script>
+  <script src="{{ url_for('static', path='js/registered-plates.js') }}"></script>
+  <script src="{{ url_for('static', path='js/admin-notifications.js') }}"></script>
+  <script src="{{ url_for('static', path='js/admin-feedback.js') }}"></script>
+  <script src="{{ url_for('static', path='js/admin-appeals.js') }}"></script>
+  <script src="{{ url_for('static', path='js/speed-monitoring.js') }}"></script>
+
+</body>
+</html>

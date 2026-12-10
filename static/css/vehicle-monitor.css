@@ -1,0 +1,108 @@
+.vehicle-monitor {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+/* Camera feed card */
+.camera-feed-card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.camera-feed-card img {
+  width: 100%;
+  display: block;
+}
+
+/* Count list card */
+.vehicle-count-card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.count-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 15px;
+  color: #e5e7eb;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #1f2937;
+}
+
+.total-badge {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.count-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #1a2332;
+}
+
+.count-row:last-child {
+  border-bottom: none;
+}
+
+.count-label {
+  font-size: 14px;
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.count-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Color accents per vehicle type — matches your card icon colors */
+.count-row[data-class="motorcycle"] .count-value { color: #3b82f6; } /* blue */
+.count-row[data-class="car"] .count-value        { color: #10b981; } /* teal/green */
+.count-row[data-class="truck"] .count-value      { color: #f59e0b; } /* orange */
+
+/* Graph card */
+.vehicle-graph-card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 16px;
+  height: 220px;
+}
+
+.vehicle-graph-card canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.camera-feed-card,
+.vehicle-count-card,
+.vehicle-graph-card {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.camera-feed-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.vehicle-graph-card {
+  height: 220px;
+}

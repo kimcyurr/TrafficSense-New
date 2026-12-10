@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8"/>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>TrafficSense – Users</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', path='css/base.css') }}"/>
+
+  <link rel="stylesheet" href="{{ url_for('static', path='css/sidebar.css') }}"/>
+
+  <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}"/>
+
+  <link rel="stylesheet" href="{{ url_for('static', path='css/violations.css') }}"/>
+
+  <style>
+
+    .users-wrap {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 24px;
+
+    width: 100%;
+
+}
+
+    .create-panel {
+
+    width: 100%;
+
+    flex-shrink: 1;
+
+    box-sizing: border-box;
+
+}
+
+    .list-panel   { flex:1; }
+
+    .form-group   { display:flex; flex-direction:column; gap:.4rem; margin-bottom:1rem; }
+
+    .form-label   { font-size:.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; }
+
+    .form-input   {
+
+      background: var(--bg-3);
+
+      border: 1px solid var(--panel-border);
+
+      color: var(--text);
+
+      border-radius: 6px;
+
+      padding: .5rem .75rem;
+
+      font-size: .85rem;
+
+      font-family: 'Exo 2', sans-serif;
+
+      outline: none;
+
+      transition: border-color .2s;
+
+    }
+
+    .form-input:focus { border-color: var(--accent); }
+
+    .role-select { cursor:pointer; }
+
+    .submit-btn {
+
+      width: 100%;
+
+      background: var(--accent);
+
+      color: #fff;
+
+      border: none;
+
+      border-radius: 8px;
+
+      padding: .65rem;
+
+      font-size: .9rem;
+
+      font-weight: 600;
+
+      cursor: pointer;
+
+      font-family: 'Exo 2', sans-serif;
+
+      transition: opacity .2s;
+
+      margin-top: .5rem;
+
+    }
+
+    .submit-btn:hover { opacity: .85; }
+
+    .role-badge {
+
+      display: inline-block;
+
+      padding: .2rem .6rem;
+
+      border-radius: 20px;
+
+      font-size: .72rem;
+
+      font-weight: 600;
+
+    }
+
+    .role-admin    { background:rgba(79,142,247,.15); color:var(--accent); }
+
+    .role-driver   { background:rgba(245,158,11,.15); color:#d69e36; }
+
+    .role-enforcer { background:rgba(45,212,160,.15); color:var(--accent-2); }
+
+    .del-btn {
+
+      background: rgba(224,82,82,.1);
+
+      color: var(--red);
+
+      border: none;
+
+      border-radius: 5px;
+
+      padding: .3rem .6rem;
+
+      cursor: pointer;
+
+      font-size: .75rem;
+
+      transition: background .2s;
+
+    }
+
+    .del-btn:hover { background: rgba(224,82,82,.2); }
+
+    .alert {
+
+      padding: .6rem .9rem;
+
+      border-radius: 6px;
+
+      font-size: .82rem;
+
+      margin-bottom: 1rem;
+
+      display: none;
+
+    }
+
+    .alert-success { background:rgba(45,212,160,.1); color:var(--accent-2); border:1px solid rgba(45,212,160,.2); }
+
+    .alert-error   { background:rgba(224,82,82,.1);  color:var(--red);      border:1px solid rgba(224,82,82,.2); }
+
+    .user-actions { display:flex; flex-wrap:wrap; gap:.35rem; min-width:210px; }
+
+    .user-actions .del-btn { white-space:nowrap; }
+
+    @media (max-width: 1050px) {
+
+      .users-wrap   { flex-direction:column; }
+
+      .create-panel {
+
+    width: 100%;
+
+    flex-shrink: 1;
+
+    box-sizing: border-box;
+
+}
+
+      .list-panel   { overflow-x:auto; }
+
+    }
+
+    .create-form-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 0 18px;
+
+}
+
+
+
+.create-form-grid .form-group {
+
+    min-width: 0;
+
+}
+
+
+
+.create-panel .submit-btn {
+
+    width: 100%;
+
+}
+
+
+
+
+    .create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .collapse-btn {
+        padding: 9px 16px;
+        border: 1px solid var(--panel-border);
+        border-radius: 6px;
+        background: var(--bg-3);
+        color: var(--text);
+        cursor: pointer;
+        font-size: .8rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .collapse-btn:hover {
+        opacity: .8;
+    }
+
+    #create-form-content {
+        padding-top: 1rem;
+    }
+
+    #create-form-content[hidden] {
+        display: none !important;
+    }
+
+@media (max-width: 650px) {
+
+    .create-form-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+  </style>
+
+</head>
+
+<body>
+
+
+
+  <!-- SIDEBAR -->
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-logo">
+
+      <div class="logo-icon">
+
+        <svg viewBox="0 0 40 40" fill="none">
+
+          <circle cx="20" cy="20" r="18" stroke="url(#lg1)" stroke-width="1.5"/>
+
+          <circle cx="20" cy="20" r="11" stroke="url(#lg1)" stroke-width="1.2" opacity=".7"/>
+
+          <circle cx="20" cy="20" r="5"  fill="url(#lg1)"/>
+
+          <defs>
+
+            <linearGradient id="lg1" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+
+              <stop offset="0%"   stop-color="#4f8ef7"/>
+
+              <stop offset="100%" stop-color="#2dd4a0"/>
+
+            </linearGradient>
+
+          </defs>
+
+        </svg>
+
+      </div>
+
+      <div class="logo-text">
+
+        <span class="logo-name">Traffic<em>Sense</em></span>
+
+        <span class="logo-sub">AI Monitoring</span>
+
+      </div>
+
+    </div>
+
+
+
+    <nav class="sidebar-nav">
+
+      <a href="/dashboard" class="nav-item" title="Dashboard">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+
+        <span>Dashboard</span>
+
+      </a>
+
+      <a href="/users" class="nav-item active" title="Users">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+
+        <span>Users</span>
+
+      </a>
+
+    </nav>
+
+
+
+    <div class="sidebar-footer">
+
+      <a href="/logout" class="logout-btn">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+
+        <span>Logout</span>
+
+      </a>
+
+    </div>
+
+  </aside>
+
+
+
+  <!-- MAIN -->
+
+  <main class="main">
+
+
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+      <div class="topbar-left">
+
+        <span class="page-title">User Management</span>
+
+      </div>
+
+      <div class="topbar-right">
+
+        <div class="admin-pill">
+
+          <div class="admin-avatar">{{ user.name[0].upper() }}</div>
+
+          <span>{{ user.name }}</span>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+
+    <div class="users-wrap">
+
+
+
+      <!-- CREATE USER PANEL -->
+
+
+
+<div class="panel create-panel">
+
+
+
+<div class="panel-header create-header">
+
+    <div>
+
+        <span class="panel-title">Create Account</span>
+
+        <p style="font-size:.8rem;color:var(--text-muted);margin:.5rem 0 0">
+
+            Admin-created accounts receive an email confirmation link.
+
+            Public driver registrations do not require admin approval.
+
+        </p>
+
+    </div>
+
+
+
+    <button type="button" class="collapse-btn"
+
+            id="toggle-create-form"
+
+            aria-expanded="true"
+
+            aria-controls="create-form-content">
+
+        <span id="toggle-create-text">Hide Form</span>
+
+        <span id="toggle-create-icon">▲</span>
+
+    </button>
+
+</div>
+
+<div id="create-form-content">
+
+
+
+    <div id="alert-box" class="alert"></div>
+
+
+
+    <div class="create-form-grid">
+
+        <div class="form-group">
+
+            <label class="form-label">Full Name</label>
+
+            <input type="text" id="inp-name" class="form-input"
+
+                   placeholder="Juan dela Cruz"/>
+
+        </div>
+
+
+
+        <div class="form-group">
+
+            <label class="form-label">Username</label>
+
+            <input type="text" id="inp-username" class="form-input"
+
+                   placeholder="juan123"/>
+
+        </div>
+
+
+
+        <div class="form-group">
+
+            <label class="form-label">Email</label>
+
+            <input type="email" id="inp-email" class="form-input"
+
+                   placeholder="juan@email.com" required/>
+
+        </div>
+
+
+
+        <div class="form-group">
+
+            <label class="form-label">Password</label>
+
+            <input type="password" id="inp-password" class="form-input"
+
+                   placeholder="••••••••"/>
+
+        </div>
+
+
+
+        <div class="form-group">
+
+            <label class="form-label">Role</label>
+
+            <select id="inp-role" class="form-input role-select">
+
+                <option value="enforcer">Traffic Enforcer</option>
+
+                <option value="admin">Admin</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+
+
+    <div id="role-desc" style="
+
+        background:var(--bg-3);
+
+        border-radius:6px;
+
+        padding:.6rem .75rem;
+
+        font-size:.78rem;
+
+        color:var(--text-2);
+
+        margin-bottom:1rem;
+
+    ">
+
+        <strong>Traffic Enforcer:</strong> Access to dashboard,
+
+        violations, evidence, plates, and live camera.
+
+    </div>
+
+
+
+    <button class="submit-btn" onclick="createUser()">
+
+        ＋ Create Account
+
+    </button>
+
+</div>
+</div>
+
+
+
+
+
+      <!-- USERS LIST PANEL -->
+
+      <div class="panel list-panel">
+
+        <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+
+    <div>
+
+        <span class="panel-title" id="users-heading">All Accounts</span>
+
+        <p style="font-size:.78rem; color:var(--text-muted); margin:.4rem 0 0;">
+
+            Manage accounts by user role.
+
+        </p>
+
+    </div>
+
+
+
+    <div style="display:flex; align-items:center; gap:.7rem;">
+
+        <select id="user-role-filter" class="form-input role-select" style="min-width:180px;">
+
+            <option value="all">All Users</option>
+
+            <option value="admin">Admin</option>
+
+            <option value="enforcer">Traffic Enforcer</option>
+
+            <option value="driver">Driver</option>
+
+        </select>
+
+
+
+        <span style="font-size:.78rem; color:var(--text-muted); white-space:nowrap;">
+
+            Total: <span id="user-count">0</span>
+
+        </span>
+
+    </div>
+
+</div>
+
+
+
+        <div class="table-wrap">
+
+          <table class="viol-table">
+
+            <thead>
+
+              <tr>
+
+                <th>Name</th>
+
+                <th>Username</th>
+
+                <th>Email</th>
+
+                <th>Role</th>
+
+                <th>Status</th>
+
+                <th>Points Balance</th>
+
+                <th>Last Login</th>
+
+                <th>Actions</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody id="users-tbody">
+
+              <tr><td colspan="8" class="empty-row">Loading...</td></tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+
+
+    </div>
+
+  </main>
+
+
+
+  <script>
+
+    // ═══════════════════════════════
+
+    // ROLE DESCRIPTIONS
+
+    // ═══════════════════════════════
+
+    const roleDesc = {
+
+      admin:    '<strong>Admin:</strong> Full access: manage users, settings, and all data.',
+
+      enforcer: '<strong>Traffic Enforcer:</strong> View-only access to the dashboard, violations, evidence, plates, and live camera.',
+
+    };
+
+
+
+    document.getElementById('inp-role').addEventListener('change', function() {
+
+      document.getElementById('role-desc').innerHTML = roleDesc[this.value];
+
+    });
+
+
+
+    // ═══════════════════════════════
+
+    // SHOW ALERT
+
+    // ═══════════════════════════════
+
+    function showAlert(msg, type = 'success') {
+
+      const box = document.getElementById('alert-box');
+
+      box.className   = `alert alert-${type}`;
+
+      box.textContent = msg;
+
+      box.style.display = 'block';
+
+      setTimeout(() => box.style.display = 'none', 4000);
+
+    }
+
+
+
+    // ═══════════════════════════════
+
+    // CREATE USER
+
+    // ═══════════════════════════════
+
+    async function createUser() {
+
+      const name     = document.getElementById('inp-name').value.trim();
+
+      const username = document.getElementById('inp-username').value.trim();
+
+      const email    = document.getElementById('inp-email').value.trim();
+
+      const password = document.getElementById('inp-password').value;
+
+      const role     = document.getElementById('inp-role').value;
+
+
+
+      if (!name || !username || !password) {
+
+        showAlert('Name, username and password are required.', 'error');
+
+        return;
+
+      }
+
+
+
+      const formData = new FormData();
+
+      formData.append('name',     name);
+
+      formData.append('username', username);
+
+      formData.append('email',    email);
+
+      formData.append('password', password);
+
+      formData.append('role',     role);
+
+
+
+      try {
+
+        const res  = await fetch('/api/users/create', { method: 'POST', body: formData });
+
+        const data = await res.json();
+
+
+
+        if (data.success) {
+
+          showAlert(data.message || `Account created for ${username}. Confirmation email sent.`, 'success');
+
+
+
+          // CLEAR FORM
+
+          document.getElementById('inp-name').value     = '';
+
+          document.getElementById('inp-username').value = '';
+
+          document.getElementById('inp-email').value    = '';
+
+          document.getElementById('inp-password').value = '';
+
+
+
+          // RELOAD LIST
+
+          loadUsers();
+
+        } else {
+
+          showAlert(`❌ ${data.error}`, 'error');
+
+        }
+
+      } catch(e) {
+
+        showAlert('❌ Failed to create user', 'error');
+
+      }
+
+    }
+
+
+
+    // Escape user-provided values before placing them into table HTML.
+
+    function escapeHtml(value) {
+
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({
+
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+
+      })[ch]);
+
+    }
+
+
+
+    function formatLastLogin(value) {
+
+      if (!value) return 'Never';
+
+      const date = new Date(value);
+
+      return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+
+    }
+
+
+
+    async function apiAction(url, options = {}) {
+
+      const res = await fetch(url, options);
+
+      const data = await res.json();
+
+      if (!res.ok || data.error || data.success === false) {
+
+        throw new Error(data.error || data.detail || 'Request failed');
+
+      }
+
+      return data;
+
+    }
+
+
+
+    async function loadUsers() {
+
+      const tbody = document.getElementById('users-tbody');
+
+      try {
+
+        const res = await fetch('/api/users');
+
+        const users = await res.json();
+
+        if (!res.ok || !Array.isArray(users)) {
+
+          throw new Error(users.error || users.detail || 'Unable to load users');
+
+        }
+
+
+
+        const selectedRole = document.getElementById('user-role-filter').value;
+
+
+
+const filteredUsers = selectedRole === 'all'
+
+    ? users
+
+    : users.filter(u => (u.role || '').toLowerCase() === selectedRole);
+
+
+
+document.getElementById('user-count').textContent = filteredUsers.length;
+
+
+
+const headings = {
+
+    all: 'All Accounts',
+
+    admin: 'Admins',
+
+    enforcer: 'Traffic Enforcers',
+
+    driver: 'Drivers'
+
+};
+
+
+
+document.getElementById('users-heading').textContent =
+
+    headings[selectedRole] || 'All Accounts';
+
+
+
+        if (!filteredUsers.length) {
+
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No users found</td></tr>';
+
+          return;
+
+        }
+
+
+
+        tbody.innerHTML = filteredUsers.map(u => {
+
+          const username = escapeHtml(u.username);
+
+          const isCurrentUser = u.username === '{{ user.username }}';
+
+          const disabled = u.disabled === true;
+
+          const emailVerified = u.email_verified !== false;
+
+          const role = escapeHtml(u.role || 'enforcer');
+
+
+
+          let statusText = 'Active';
+
+          if (!emailVerified) {
+
+            statusText = 'Pending Email';
+
+          } else if (disabled) {
+
+            statusText = 'Disabled';
+
+          }
+
+
+
+          return `<tr>
+
+            <td>${escapeHtml(u.name || '—')}</td>
+
+            <td class="mono">${username}</td>
+
+            <td style="color:var(--text-muted)">${escapeHtml(u.email || '—')}</td>
+
+            <td><span class="role-badge role-${role}">${role === 'enforcer' ? 'Traffic Enforcer' : role === 'driver' ? 'Driver' : role}</span></td>
+
+            <td>
+
+              <span class="role-badge ${statusText === 'Active' ? 'role-enforcer' : ''}">
+
+                ${escapeHtml(statusText)}
+
+              </span>
+
+            </td>
+
+            <td>${escapeHtml(u.points_balance ?? 0)} points</td>
+
+            <td>${escapeHtml(formatLastLogin(u.last_login))}</td>
+
+            <td class="user-actions">
+
+              ${u.role === 'driver' ? `
+
+              <button class="del-btn"
+
+                data-action="points"
+
+                data-username="${username}"
+
+                data-balance="${u.points_balance ?? 0}"
+
+                data-initialized="${u.points_initialized === true}"
+
+                data-verified="${u.has_verified_plate === true}">
+
+                Manage Points
+
+              </button>
+
+            ` : ''}
+
+              <button class="del-btn" data-action="edit" data-username="${username}">Edit</button>
+
+              <button class="del-btn" data-action="reset" data-username="${username}">Reset Password</button>
+
+              ${!emailVerified ? `<button class="del-btn" data-action="resend" data-username="${username}">Resend Confirmation</button>` : ''}
+
+              ${isCurrentUser ? '<span style="color:var(--text-muted);font-size:.75rem">You</span>' : `<button class="del-btn" data-action="toggle" data-disabled="${disabled}" data-username="${username}">${disabled ? 'Enable' : 'Disable'}</button><button class="del-btn" data-action="delete" data-username="${username}">Delete</button>`}
+
+            </td>
+
+          </tr>`;
+
+        }).join('');
+
+      } catch (e) {
+
+        console.error('Failed to load users:', e);
+
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-row">${escapeHtml(e.message)}</td></tr>`;
+
+        showAlert(e.message, 'error');
+
+      }
+
+    }
+
+
+
+    async function editUser(username) {
+
+      const row = [...document.querySelectorAll('#users-tbody tr')].find(r => r.querySelector('[data-username]')?.dataset.username === username);
+
+      if (!row) return;
+
+
+
+      const cells = row.querySelectorAll('td');
+
+      const currentName = cells[0].textContent === '—' ? '' : cells[0].textContent;
+
+      const currentEmail = cells[2].textContent === '—' ? '' : cells[2].textContent;
+
+      const roleBadge = row.querySelector('.role-badge');
+
+      const currentRole = roleBadge?.classList.contains('role-admin') ? 'admin'
+
+        : roleBadge?.classList.contains('role-driver') ? 'driver' : 'enforcer';
+
+
+
+      const name = prompt('Full name:', currentName);
+
+      if (name === null) return;
+
+
+
+      const email = prompt('Email:', currentEmail);
+
+      if (email === null) return;
+
+
+
+      const role = prompt('Role: enter admin, enforcer, or driver', currentRole);
+
+      if (role === null) return;
+
+
+
+      const normalizedRole = role.trim().toLowerCase();
+
+      if (!['admin', 'enforcer', 'driver'].includes(normalizedRole)) {
+
+        showAlert('Role must be admin, enforcer, or driver.', 'error');
+
+        return;
+
+      }
+
+
+
+      const form = new FormData();
+
+      form.append('name', name.trim());
+
+      form.append('email', email.trim());
+
+      form.append('role', normalizedRole);
+
+
+
+      try {
+
+        const data = await apiAction(`/api/users/${encodeURIComponent(username)}`, { method: 'PATCH', body: form });
+
+        showAlert(data.message || 'User updated.', 'success');
+
+        await loadUsers();
+
+      } catch (e) {
+
+        showAlert(e.message, 'error');
+
+      }
+
+    }
+
+
+
+    async function resetUserPassword(username) {
+
+      const password = prompt(`Enter a new password for ${username} (at least 8 characters):`);
+
+      if (password === null) return;
+
+      if (password.length < 8) {
+
+        showAlert('Password must be at least 8 characters.', 'error');
+
+        return;
+
+      }
+
+
+
+      const form = new FormData();
+
+      form.append('password', password);
+
+
+
+      try {
+
+        const data = await apiAction(`/api/users/${encodeURIComponent(username)}/reset-password`, { method: 'POST', body: form });
+
+        showAlert(data.message || 'Password reset.', 'success');
+
+      } catch (e) {
+
+        showAlert(e.message, 'error');
+
+      }
+
+    }
+
+
+
+    async function toggleUserStatus(username, currentlyDisabled) {
+
+      const action = currentlyDisabled ? 'enable' : 'disable';
+
+      if (!confirm(`${action.charAt(0).toUpperCase() + action.slice(1)} account ${username}?`)) return;
+
+
+
+      try {
+
+        const data = await apiAction(`/api/users/${encodeURIComponent(username)}/toggle-status`, { method: 'POST' });
+
+        showAlert(data.message || 'Account status updated.', 'success');
+
+        await loadUsers();
+
+      } catch (e) {
+
+        showAlert(e.message, 'error');
+
+      }
+
+    }
+
+
+
+    async function resendConfirmation(username) {
+
+      if (!confirm(`Resend the email confirmation link to ${username}?`)) return;
+
+
+
+      try {
+
+        const data = await apiAction(`/api/users/${encodeURIComponent(username)}/resend-confirmation`, { method: 'POST' });
+
+        showAlert(data.message || 'Confirmation email sent.', 'success');
+
+      } catch (e) {
+
+        showAlert(e.message, 'error');
+
+      }
+
+    }
+
+
+
+    async function deleteUser(username) {
+
+      if (!confirm(`Delete user "${username}"? This cannot be undone.`)) return;
+
+
+
+      try {
+
+        const data = await apiAction(`/api/users/${encodeURIComponent(username)}`, { method: 'DELETE' });
+
+        showAlert(data.message || `User ${username} deleted.`, 'success');
+
+        await loadUsers();
+
+      } catch (e) {
+
+        showAlert(e.message, 'error');
+
+      }
+
+    }
+
+async function manageDriverPoints(username, balance, initialized, verified) {
+
+    if (!verified) {
+
+        showAlert('This driver must have a verified plate first.', 'error');
+
+        return;
+
+    }
+
+
+
+    let action = 'assign';
+
+
+
+    if (initialized) {
+
+        action = prompt(
+
+            'Choose an action:\nassign = Initial assignment\nadd = Add points\ndeduct = Deduct points',
+
+            'add'
+
+        );
+
+
+
+        if (action === null) return;
+
+
+
+        action = action.trim().toLowerCase();
+
+
+
+        if (!['add', 'deduct'].includes(action)) {
+
+            showAlert('Invalid action. Choose add or deduct.', 'error');
+
+            return;
+
+        }
+
+    }
+
+
+
+    const amount = Number(prompt('Enter points amount:', '100'));
+
+
+
+    if (!Number.isInteger(amount) || amount <= 0) {
+
+        showAlert('Enter a valid positive whole number.', 'error');
+
+        return;
+
+    }
+
+
+
+    const reason = prompt('Enter the reason for this transaction:');
+
+
+
+    if (reason === null || !reason.trim()) {
+
+        showAlert('A reason is required.', 'error');
+
+        return;
+
+    }
+
+
+
+    if (action === 'deduct' && amount > balance) {
+
+        showAlert('Insufficient points balance.', 'error');
+
+        return;
+
+    }
+
+
+
+    if (!confirm(
+
+        `${action.toUpperCase()} ${amount} points for ${username}?\nCurrent balance: ${balance}`
+
+    )) return;
+
+
+
+    const formData = new FormData();
+
+    formData.append('action', action);
+
+    formData.append('amount', amount);
+
+    formData.append('reason', reason.trim());
+
+
+
+    try {
+
+        const data = await apiAction(
+
+            `/api/users/${encodeURIComponent(username)}/points`,
+
+            {
+
+                method: 'POST',
+
+                body: formData
+
+            }
+
+        );
+
+
+
+        showAlert(
+
+            `Points updated! New balance: ${data.points_balance}`,
+
+            'success'
+
+        );
+
+
+
+        await loadUsers();
+
+
+
+    } catch (e) {
+
+        showAlert(e.message, 'error');
+
+    }
+
+}
+
+document.getElementById('users-tbody').addEventListener('click', event => {
+
+    const button = event.target.closest('button[data-action]');
+
+    if (!button) return;
+
+
+
+    const username = button.dataset.username;
+
+
+
+    if (button.dataset.action === 'edit') editUser(username);
+
+    if (button.dataset.action === 'reset') resetUserPassword(username);
+
+    if (button.dataset.action === 'resend') resendConfirmation(username);
+
+    if (button.dataset.action === 'toggle') toggleUserStatus(username, button.dataset.disabled === 'true');
+
+    if (button.dataset.action === 'delete') deleteUser(username);
+
+
+
+    if (button.dataset.action === 'points') {
+
+        manageDriverPoints(
+
+            username,
+
+            Number(button.dataset.balance || 0),
+
+            button.dataset.initialized === 'true',
+
+            button.dataset.verified === 'true'
+
+        );
+
+    }
+
+});
+
+document.getElementById('user-role-filter')
+
+    .addEventListener('change', loadUsers);
+
+    // COLLAPSE / EXPAND CREATE ACCOUNT FORM
+    const toggleCreateBtn = document.getElementById('toggle-create-form');
+    const createFormContent = document.getElementById('create-form-content');
+
+    toggleCreateBtn.addEventListener('click', function () {
+        const isExpanded = this.getAttribute('aria-expanded') === 'true';
+
+        createFormContent.hidden = isExpanded;
+        this.setAttribute('aria-expanded', String(!isExpanded));
+
+        document.getElementById('toggle-create-text').textContent =
+            isExpanded ? 'Show Form' : 'Hide Form';
+
+        document.getElementById('toggle-create-icon').textContent =
+            isExpanded ? '▼' : '▲';
+    });
+
+    // LOAD ON PAGE START
+    loadUsers();
+
+  </script>
+
+</body>
+
+</html>
