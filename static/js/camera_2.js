@@ -1,12 +1,4 @@
 
-
-
-
-/* ═══════════════════════════════════════
-   TRAFFICSENSE CAMERA PAGE
-   Multi-camera grid + focus + P1-P4 calibration
-═══════════════════════════════════════ */
-
 const CAMERAS = [
   {
     id: 'cam1',
@@ -16,8 +8,8 @@ const CAMERAS = [
   {
     id: 'speed_cam',
     name: 'CCTV - 2 · Oroquieta City Plaza',
-    stream: '/api/local-camera/video_feed'
-  },
+    // stream: '/api/local-camera/camera02/video_feed'
+},
   {
     id: 'cam3',
     name: 'CCTV - 3 · Camera 3',
@@ -137,6 +129,179 @@ async function speedLimitRequest(endpoint, method = 'GET', body = null) {
   }
 
   return data;
+}
+/* ═══════════════════════════════════════
+   CAMERA 01 SOURCE SWITCHING
+═══════════════════════════════════════ */
+
+let camera01Source = 'video';
+let camera01Switching = false;
+
+async function switchCamera01Source(source) {
+  if (!['video', 'cctv'].includes(source)) {
+    return;
+  }
+
+  if (camera01Switching) return;
+
+  const tile = camTiles.cam1;
+  if (!tile) return;
+
+  const videoButton = tile.el.querySelector('.cam-source-video');
+  const cctvButton = tile.el.querySelector('.cam-source-cctv');
+  const status = tile.el.querySelector('.cam-source-status');
+
+  camera01Switching = true;
+
+  [videoButton, cctvButton].forEach(button => {
+    if (button) button.disabled = true;
+  });
+
+  if (status) {
+    status.textContent = 'Switching source...';
+    status.dataset.type = 'info';
+  }
+
+  try {
+    const response = await fetch(
+      `${CALIBRATION_API_BASE}/api/local-camera/switch-source`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ source })
+      }
+    );
+
+    let data = {};
+
+    try {
+      data = await response.json();
+    } catch (_) {
+      data = {};
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail || data.message || `Request failed (${response.status})`
+      );
+    }
+
+    if (data.success === false) {
+      throw new Error(data.message || 'Unable to switch camera source.');
+    }
+
+    camera01Source = source;
+
+    updateCamera01SourceUI();
+
+    if (status) {
+      status.textContent =
+        source === 'video'
+          ? 'Prerecorded video selected.'
+          : 'Live CCTV selected.';
+
+      status.dataset.type = 'success';
+    }
+
+    // Reconnect the browser stream so it receives the new source.
+    const img = tile.img;
+
+    img.onload = null;
+    img.onerror = null;
+    img.removeAttribute('src');
+
+    setLive(tile, false);
+
+    if (
+      camActive &&
+      (
+        camMode === 'grid' ||
+        (camMode === 'single' && camFocusId === 'cam1')
+      )
+    ) {
+      startStream('cam1');
+    }
+
+  } catch (error) {
+    if (status) {
+      status.textContent = `Switch failed: ${error.message}`;
+      status.dataset.type = 'error';
+    }
+
+    console.error('Camera 01 source switch failed:', error);
+
+  } finally {
+    camera01Switching = false;
+
+    [videoButton, cctvButton].forEach(button => {
+      if (button) button.disabled = false;
+    });
+  }
+}
+
+function updateCamera01SourceUI() {
+  const tile = camTiles.cam1;
+  if (!tile) return;
+
+  const videoButton = tile.el.querySelector('.cam-source-video');
+  const cctvButton = tile.el.querySelector('.cam-source-cctv');
+
+  if (!videoButton || !cctvButton) return;
+
+  videoButton.classList.toggle(
+    'active',
+    camera01Source === 'video'
+  );
+
+  cctvButton.classList.toggle(
+    'active',
+    camera01Source === 'cctv'
+  );
+}
+
+function createCamera01SourceUI(tile) {
+  if (tile.querySelector('.lm-source-controls')) return;
+
+  const controls = document.createElement('div');
+  controls.className = 'lm-source-controls';
+
+  controls.innerHTML = `
+    <div class="lm-source-heading">
+      <strong>CAMERA 01 SOURCE</strong>
+      <span>Choose video input</span>
+    </div>
+
+    <div class="lm-source-buttons">
+      <button type="button" class="cam-source-video active">
+        Prerecorded Video
+      </button>
+
+      <button type="button" class="cam-source-cctv">
+        Live CCTV
+      </button>
+    </div>
+
+    <div class="cam-source-status" role="status">
+      Prerecorded video selected.
+    </div>
+  `;
+
+  tile.appendChild(controls);
+
+  controls.querySelector('.cam-source-video').addEventListener(
+    'click',
+    () => switchCamera01Source('video')
+  );
+
+  controls.querySelector('.cam-source-cctv').addEventListener(
+    'click',
+    () => switchCamera01Source('cctv')
+  );
+
+  updateCamera01SourceUI();
 }
 
 function setSpeedLimitStatus(message, type = 'info') {
@@ -655,8 +820,10 @@ function buildTiles() {
     };
 
     // Only CAM-01 receives calibration controls.
+    // Only CAM-01 receives calibration and source controls.
     if (cam.id === 'cam1') {
       createCalibrationUI(el);
+      createCamera01SourceUI(el);
     }
   });
 }

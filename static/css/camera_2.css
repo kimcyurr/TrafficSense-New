@@ -325,3 +325,76 @@
 #live-monitor .lm-calibration-status[data-type="error"] {
     color: #f87171;
 }
+
+/* CAMERA 01 SOURCE CONTROLS */
+
+.lm-source-controls {
+  position: absolute;
+  top: 48px;
+  left: 12px;
+  z-index: 20;
+  width: min(290px, calc(100% - 24px));
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  background: rgba(10, 15, 25, .92);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.lm-source-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 9px;
+}
+
+.lm-source-heading strong {
+  font-size: 11px;
+  letter-spacing: .6px;
+}
+
+.lm-source-heading span {
+  font-size: 10px;
+  color: #aab4c5;
+}
+
+.lm-source-buttons {
+  display: flex;
+  gap: 7px;
+}
+
+.lm-source-buttons button {
+  flex: 1;
+  padding: 8px 6px;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  background: #273449;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.lm-source-buttons button.active {
+  border-color: #22c55e;
+  background: #166534;
+}
+
+.lm-source-buttons button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.cam-source-status {
+  margin-top: 8px;
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.cam-source-status[data-type="success"] {
+  color: #4ade80;
+}
+
+.cam-source-status[data-type="error"] {
+  color: #f87171;
+}

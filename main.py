@@ -1,10 +1,15 @@
 import hmac
 from dotenv import load_dotenv
 import os
+import json
 load_dotenv()
 ENABLE_LOCAL_DETECTION = (
     os.getenv("ENABLE_LOCAL_DETECTION", "true").lower() == "true"
 )
+LOCAL_SOURCE_CONTROL_URL = os.getenv(
+    "LOCAL_SOURCE_CONTROL_URL",
+    ""
+).strip()
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Query
 from database import vehicles_collection
@@ -16,6 +21,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from fastapi.responses import JSONResponse, FileResponse
 from database import (users_collection,
                       violations_collection,
+                      ai_detected_violations_collection,
                       plates_collection,
                       driver_plate_registrations_collection,
                       notifications_collection,
@@ -46,10 +52,13 @@ if ENABLE_LOCAL_DETECTION:
         apply_web_calibration,
         save_web_calibration,
         reset_web_calibration,
+        switch_camera_source,
     )
 else:
     detection_state = {"status": "Disabled on cloud server"}
     state_lock = threading.Lock()
+    def switch_camera_source(source):
+        return False
 
     def generate_frames():
         return iter(())
@@ -120,6 +129,254 @@ FRONTEND_ORIGINS = [
 ]
 
 app = FastAPI()
+# ============================================================
+# CLOUDINARY + LOCAL AI INGESTION CONFIGURATION
+# ============================================================
+import cloudinary
+import cloudinary.uploader
+
+AI_INGEST_TOKEN = os.getenv("AI_INGEST_TOKEN", "")
+
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True,
+)
+@app.post("/api/ai/ingest-violation")
+async def ingest_ai_violation(
+    request: Request,
+    event_id: str = Form(...),
+    timestamp: str = Form(...),
+    camera_id: str = Form(...),
+    track_id: int = Form(...),
+    plate_text: str = Form(...),
+    plate_type: str = Form(...),
+    speed_kmh: float = Form(...),
+    speed_limit_kmh: float = Form(...),
+    violation_types: str = Form(...),
+    vehicle_image: UploadFile = File(...),
+    plate_image: UploadFile = File(None),
+):
+    # Authenticate local AI process.
+    supplied_token = request.headers.get("X-AI-INGEST-TOKEN", "")
+
+    if not AI_INGEST_TOKEN or not hmac.compare_digest(
+        supplied_token,
+        AI_INGEST_TOKEN
+    ):
+        raise HTTPException(status_code=401, detail="Unauthorized AI request")
+
+    # Prevent duplicate event insertion.
+    existing = ai_detected_violations_collection.find_one({
+        "event_id": event_id
+    })
+
+    if existing:
+        return {
+            "success": True,
+            "duplicate": True,
+            "message": "Event already received",
+            "id": str(existing["_id"]),
+        }
+
+    # Validate violation types.
+    try:
+        types = json.loads(violation_types)
+        if not isinstance(types, list) or not types:
+            raise ValueError("Invalid violation types")
+    except (ValueError, TypeError, json.JSONDecodeError):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid violation_types format"
+        )
+
+    # Normalize types for dashboard display.
+    type_labels = {
+        "NO HELMET": "No Helmet",
+        "OVERSPEED": "Overspeeding",
+        "NO PLATE": "No Plate",
+    }
+
+    display_types = [
+        type_labels.get(str(item).upper(), str(item))
+        for item in types
+    ]
+
+    # Upload vehicle evidence.
+    try:
+        vehicle_upload = cloudinary.uploader.upload(
+            vehicle_image.file,
+            folder="trafficsense/new_pit/vehicles",
+            resource_type="image",
+        )
+
+        vehicle_url = vehicle_upload["secure_url"]
+
+        # Upload plate evidence when available.
+        plate_url = None
+
+        if plate_image and plate_image.filename:
+            plate_upload = cloudinary.uploader.upload(
+                plate_image.file,
+                folder="trafficsense/new_pit/plates",
+                resource_type="image",
+            )
+            plate_url = plate_upload["secure_url"]
+
+        # Parse timestamp supplied by speed2.py.
+        try:
+            event_time = datetime.fromisoformat(timestamp)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid timestamp format"
+            )
+
+        primary_type = display_types[0]
+
+        record = {
+            "event_id": event_id,
+            "timestamp": event_time,
+            "date": event_time.strftime("%Y-%m-%d"),
+            "time": event_time.strftime("%I:%M:%S %p"),
+            "camera": camera_id,
+            "track_id": track_id,
+            "plate_text": plate_text,
+            "plate": plate_text,
+            "ocr_plate_text": plate_text,
+            "plate_type": plate_type,
+            "speed": round(speed_kmh, 1),
+            "speed_limit": round(speed_limit_kmh, 1),
+            "type": ", ".join(display_types),
+            "violation_type": primary_type,
+            "violation_types": types,
+            "image_url": vehicle_url,
+            "plate_image_url": plate_url,
+            "review_status": "Pending",
+            "is_deleted": False,
+            "is_read": False,
+            "source": "local_ai",
+            "created_at": datetime.now(),
+        }
+
+        result = ai_detected_violations_collection.insert_one(record)
+
+        print(
+            f"[AI INGEST] Saved violation {result.inserted_id} "
+            f"| {camera_id} | {plate_text} | {display_types}"
+        )
+
+        return {
+            "success": True,
+            "duplicate": False,
+            "id": str(result.inserted_id),
+            "image_url": vehicle_url,
+            "plate_image_url": plate_url,
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[AI INGEST ERROR] {e}")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to upload or save AI violation"
+        )
+
+@app.post("/api/ai/attach-video")
+async def attach_violation_video(
+    request: Request,
+    event_id: str = Form(...),
+    video: UploadFile = File(...),
+):
+    # Authenticate the local AI process using the existing token.
+    supplied_token = request.headers.get("X-AI-INGEST-TOKEN", "")
+
+    if not AI_INGEST_TOKEN or not hmac.compare_digest(
+        supplied_token,
+        AI_INGEST_TOKEN
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized AI request"
+        )
+
+    # Only accept MP4 video files.
+    if not video.filename or not video.filename.lower().endswith(".mp4"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only MP4 video files are supported"
+        )
+
+    try:
+        # Find the existing violation using its shared event ID.
+        violation = ai_detected_violations_collection.find_one({
+            "event_id": event_id
+        })
+
+        if not violation:
+            raise HTTPException(
+                status_code=404,
+                detail="Violation record not found yet"
+            )
+
+        # Avoid uploading the same video twice.
+        if violation.get("video_url"):
+            return {
+                "success": True,
+                "duplicate": True,
+                "video_url": violation["video_url"],
+                "message": "Video already attached"
+            }
+
+        # Upload the video to the existing Cloudinary account.
+        video_upload = cloudinary.uploader.upload(
+            video.file,
+            folder="trafficsense/new_pit/videos",
+            resource_type="video"
+        )
+
+        video_url = video_upload["secure_url"]
+        video_public_id = video_upload.get("public_id")
+
+        # Attach the video URL to the existing MongoDB violation.
+        update_result = ai_detected_violations_collection.update_one(
+            {"event_id": event_id},
+            {
+                "$set": {
+                    "video_url": video_url,
+                    "video_public_id": video_public_id,
+                    "video_uploaded_at": datetime.now()
+                }
+            }
+        )
+
+        if update_result.matched_count == 0:
+            raise HTTPException(
+                status_code=404,
+                detail="Violation record disappeared during upload"
+            )
+
+        print(
+            f"[VIDEO UPLOAD] Attached video to event {event_id}"
+        )
+
+        return {
+            "success": True,
+            "video_url": video_url,
+            "message": "Video evidence attached successfully"
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[VIDEO UPLOAD ERROR] {e}")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to upload or attach video evidence"
+        )
+
 DRIVER_WEBSITE_DIR = Path(__file__).resolve().parent / "TrafficSense_Public_Website"
 
 @app.get("/driver", include_in_schema=False)
@@ -232,7 +489,19 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/captured_plates", StaticFiles(directory="captured_plates"), name="captured_plates")
 
 # ✅ ADDED — serves violation snapshots saved by detect.py's save_violation()
-app.mount("/captured_violations", StaticFiles(directory="captured_violations"), name="captured_violations")
+# app.mount("/captured_violations", StaticFiles(directory="captured_violations"), name="captured_violations")
+# Existing captured violation images
+app.mount(
+    "/captured_violations",
+    StaticFiles(directory="captured_violations"),
+    name="captured_violations"
+)
+# New AI-detected violation images from speed2.py
+app.mount(
+    "/violations",
+    StaticFiles(directory="violations"),
+    name="violations"
+)
 templates = Jinja2Templates(directory="templates")
 
 ROLES = {
@@ -569,7 +838,59 @@ def internal_video_feed(request: Request):
         generate_frames(),
         media_type="multipart/x-mixed-replace; boundary=frame"
     )
+@app.post("/internal/switch-source")
+async def internal_switch_camera_source(request: Request):
 
+    if not ENABLE_LOCAL_DETECTION:
+        raise HTTPException(
+            status_code=503,
+            detail="Local video detection is disabled."
+        )
+
+    if not LOCAL_STREAM_TOKEN:
+        raise HTTPException(
+            status_code=503,
+            detail="Local stream token is not configured."
+        )
+
+    authorization = request.headers.get("authorization", "")
+
+    if not hmac.compare_digest(
+        authorization,
+        f"Bearer {LOCAL_STREAM_TOKEN}"
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized."
+        )
+
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid JSON request."
+        )
+
+    source = str(payload.get("source", "")).strip().lower()
+
+    if source not in ("video", "cctv"):
+        raise HTTPException(
+            status_code=400,
+            detail="Source must be 'video' or 'cctv'."
+        )
+
+    if not switch_camera_source(source):
+        raise HTTPException(
+            status_code=400,
+            detail="Could not change Camera 01 source. Check the CCTV configuration."
+        )
+
+    return {
+        "success": True,
+        "source": source,
+        "message": f"Camera 01 source change requested: {source.upper()}."
+    }
 
 def require_admin(request: Request):
     user = require_login(request)
@@ -3011,6 +3332,74 @@ def video_feed(request: Request):
         generate_frames(),
         media_type="multipart/x-mixed-replace; boundary=frame"
     )
+
+@app.post("/api/local-camera/switch-source")
+async def render_local_camera_switch_source(request: Request):
+
+    user = require_login(request)
+
+    if not user:
+        raise HTTPException(status_code=401, detail="Please log in first.")
+
+    if user.get("role") not in ("admin", "enforcer"):
+        raise HTTPException(
+            status_code=403,
+            detail="You are not authorized to control the camera."
+        )
+
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON request.")
+
+    source = str(payload.get("source", "")).strip().lower()
+
+    if source not in ("video", "cctv"):
+        raise HTTPException(
+            status_code=400,
+            detail="Source must be 'video' or 'cctv'."
+        )
+
+    if not LOCAL_SOURCE_CONTROL_URL or not LOCAL_STREAM_TOKEN:
+        raise HTTPException(
+            status_code=503,
+            detail="Local camera source control is not configured."
+        )
+
+    try:
+        upstream = requests.post(
+            LOCAL_SOURCE_CONTROL_URL,
+            json={"source": source},
+            headers={
+                "Authorization": f"Bearer {LOCAL_STREAM_TOKEN}"
+            },
+            timeout=(5, 15)
+        )
+
+        if upstream.status_code != 200:
+            error_text = upstream.text[:1000]
+
+            print(
+                f"[CAMERA SOURCE ERROR] "
+                f"Status: {upstream.status_code}, "
+                f"Response: {error_text}"
+            )
+
+            raise HTTPException(
+                status_code=502,
+                detail=f"Gateway error ({upstream.status_code}): {error_text}"
+            )
+
+        return upstream.json()
+
+    except requests.RequestException as e:
+        print(f"[CAMERA GATEWAY CONNECTION ERROR] {e}")
+
+        raise HTTPException(
+            status_code=502,
+            detail=f"Cannot connect to the local camera gateway: {str(e)}"
+        )
+
 @app.get("/api/local-camera/video_feed")
 def render_local_camera_feed(request: Request):
 
@@ -3080,9 +3469,20 @@ def speed_monitoring(request: Request):
     if error:
         return error
 
-    total_overspeeding = violations_collection.count_documents({
-        "violation_type": "overspeeding",
-        "is_deleted": {"$ne": True}
+    overspeed_types = [
+        "Overspeeding",
+        "overspeeding",
+        "OVERSPEED",
+        "OVERSPEEDING"
+    ]
+
+    total_overspeeding = ai_detected_violations_collection.count_documents({
+        "is_deleted": {"$ne": True},
+        "$or": [
+            {"type": {"$in": overspeed_types}},
+            {"violation_type": {"$in": overspeed_types}},
+            {"violation_types": {"$in": overspeed_types}}
+        ]
     })
 
     return {
@@ -3098,59 +3498,66 @@ def get_stats(request: Request):
     deleted_filter = {"is_deleted": True}
 
     def count_violation(filters, values):
-        return violations_collection.count_documents({
-            **filters,
-            "$or": [
-                {"type": values[0]},
-                {"violation_type": values[1]}
-            ]
-        })
+        return ai_detected_violations_collection.count_documents({
+        **filters,
+        "$or": [
+            {"type": {"$in": values}},
+            {"violation_type": {"$in": values}},
+            {"violation_types": {"$in": values}}
+        ]
+    })
 
     # ACTIVE VIOLATIONS
     helmet = count_violation(
-        active_filter, ("No Helmet", "no_helmet")
+        active_filter,
+        ("No Helmet", "no_helmet", "NO HELMET")
     )
 
     overspeeding = count_violation(
-        active_filter, ("Overspeeding", "overspeeding")
+        active_filter,
+        ("Overspeeding", "overspeeding", "OVERSPEED", "OVERSPEEDING")
     )
 
     plate = count_violation(
-        active_filter, ("No Plate", "no_plate")
+        active_filter,
+        ("No Plate", "no_plate", "NO PLATE")
     )
 
-    total = violations_collection.count_documents(active_filter)
+    total = ai_detected_violations_collection.count_documents(active_filter)
 
     # REVIEW STATUS COUNTS
-    pending_review = violations_collection.count_documents({
+    pending_review = ai_detected_violations_collection.count_documents({
         **active_filter,
         "review_status": {"$in": ["Pending", "Pending Review"]}
     })
 
-    confirmed = violations_collection.count_documents({
+    confirmed = ai_detected_violations_collection.count_documents({
         **active_filter,
         "review_status": "Confirmed"
     })
 
-    dismissed = violations_collection.count_documents({
+    dismissed = ai_detected_violations_collection.count_documents({
         **active_filter,
         "review_status": "Dismissed"
     })
 
     # DELETED VIOLATIONS
     deleted_helmet = count_violation(
-        deleted_filter, ("No Helmet", "no_helmet")
+        deleted_filter,
+        ("No Helmet", "no_helmet", "NO HELMET")
     )
 
     deleted_overspeeding = count_violation(
-        deleted_filter, ("Overspeeding", "overspeeding")
+        deleted_filter,
+        ("Overspeeding", "overspeeding", "OVERSPEED", "OVERSPEEDING")
     )
 
     deleted_plate = count_violation(
-        deleted_filter, ("No Plate", "no_plate")
+        deleted_filter,
+        ("No Plate", "no_plate", "NO PLATE")
     )
 
-    deleted_total = violations_collection.count_documents(
+    deleted_total = ai_detected_violations_collection.count_documents(
         deleted_filter
     )
 
@@ -3204,11 +3611,11 @@ def get_violations(request: Request, limit: int = 200):
 
     try:
         docs = list(
-            violations_collection
-            .find({"is_deleted": {"$ne": True}})
-            .sort("timestamp", -1)
-            .limit(limit)
-        )
+        ai_detected_violations_collection
+        .find({"is_deleted": {"$ne": True}})
+        .sort("timestamp", -1)
+        .limit(limit)
+    )
     except Exception as e:
         print(f"violations query error: {e}")
         return []
@@ -3229,10 +3636,17 @@ def get_violations(request: Request, limit: int = 200):
         display_type = type_map.get(raw_type, raw_type or "Unknown")
 
         image_path = d.get("image_path")
-        image_url = (
-            f"/captured_violations/{os.path.basename(image_path)}"
-            if image_path else None
-        )
+        image_url = d.get("image_url")  # Prefer Cloudinary URL
+
+        if not image_url and image_path:
+            normalized_path = os.path.normpath(image_path)
+            folder_name = os.path.basename(os.path.dirname(normalized_path))
+            filename = os.path.basename(normalized_path)
+
+            if folder_name == "violations":
+                image_url = f"/violations/{filename}"
+            else:
+                image_url = f"/captured_violations/{filename}"
 
         conf = d.get("confidence")
         if isinstance(conf, (int, float)) and conf <= 1:
@@ -3256,6 +3670,7 @@ def get_violations(request: Request, limit: int = 200):
             "review_status": d.get("review_status", "Pending"),
             "reviewed_by": d.get("reviewed_by"),
             "image_url": image_url,
+            "video_url": d.get("video_url"),
             "address": address,
             "location": address,
             "camera": d.get("camera"),
@@ -3287,7 +3702,7 @@ async def mark_violation_as_read(
             status_code=400
         )
 
-    result = violations_collection.update_one(
+    result = ai_detected_violations_collection.update_one(
         {"_id": object_id},
         {
             "$set": {
@@ -3326,7 +3741,7 @@ def delete_violation(violation_id: str, request: Request):
     except InvalidId:
         return JSONResponse({"error": "Invalid violation ID"}, status_code=400)
 
-    violation = violations_collection.find_one({"_id": object_id})
+    violation = ai_detected_violations_collection.find_one({"_id": object_id})
 
     if not violation:
         return JSONResponse({"error": "Violation not found"}, status_code=404)
@@ -3340,7 +3755,7 @@ def delete_violation(violation_id: str, request: Request):
         or "admin"
     )
 
-    violations_collection.update_one(
+    ai_detected_violations_collection.update_one(
         {"_id": object_id},
         {
             "$set": {
@@ -3370,7 +3785,7 @@ def get_deleted_violations(request: Request, limit: int = 500):
         return JSONResponse({"error": "Unauthorized"}, status_code=401)
 
     docs = list(
-        violations_collection
+        ai_detected_violations_collection
         .find({"is_deleted": True})
         .sort("deleted_at", -1)
         .limit(limit)
@@ -3398,10 +3813,12 @@ def get_deleted_violations(request: Request, limit: int = 500):
         display_type = type_map.get(raw_type, raw_type or "Unknown")
 
         image_path = d.get("image_path")
-        image_url = (
-            f"/captured_violations/{os.path.basename(image_path)}"
-            if image_path else None
-        )
+        image_url = d.get("image_url")
+
+        if not image_url and image_path:
+            image_url = (
+                f"/captured_violations/{os.path.basename(image_path)}"
+            )
 
         conf = d.get("confidence")
         if isinstance(conf, (int, float)) and conf <= 1:
@@ -3460,7 +3877,7 @@ def restore_violation(violation_id: str, request: Request):
     except InvalidId:
         return JSONResponse({"error": "Invalid violation ID"}, status_code=400)
 
-    violation = violations_collection.find_one({
+    violation = ai_detected_violations_collection.find_one({
         "_id": object_id,
         "is_deleted": True
     })
@@ -3470,7 +3887,7 @@ def restore_violation(violation_id: str, request: Request):
             "error": "Deleted violation not found"
         }, status_code=404)
 
-    violations_collection.update_one(
+    ai_detected_violations_collection.update_one(
         {"_id": object_id},
         {
             "$set": {"is_deleted": False},
@@ -3515,7 +3932,7 @@ async def review_violation(
             status_code=400
         )
 
-    violation = violations_collection.find_one({"_id": object_id})
+    violation = ai_detected_violations_collection.find_one({"_id": object_id})
 
     if not violation:
         return JSONResponse(
@@ -3543,7 +3960,7 @@ async def review_violation(
         "appeal_status": "Not Filed"
     })
 
-    update_result = violations_collection.update_one(
+    update_result = ai_detected_violations_collection.update_one(
         {
             "_id": object_id,
             "review_status": "Pending"
@@ -3713,7 +4130,7 @@ def correct_violation_plate(
             status_code=400
         )
 
-    violation = violations_collection.find_one({
+    violation = ai_detected_violations_collection.find_one({
         "_id": object_id
     })
 
@@ -3733,7 +4150,7 @@ def correct_violation_plate(
 
     # Preserve the original OCR value if available.
     # If OCR has not finished yet, its later update can still save it.
-    result = violations_collection.update_one(
+    result = ai_detected_violations_collection.update_one(
         {
             "_id": object_id,
             "plate_corrected": {"$ne": True}
@@ -4090,7 +4507,7 @@ async def simulate_driver_payment(request: Request):
         history_id = history_result.inserted_id
 
         # Mark the violation as paid only once.
-        update_result = violations_collection.update_one(
+        update_result = ai_detected_violations_collection.update_one(
     {
         "_id": object_id,
         "review_status": "Confirmed",

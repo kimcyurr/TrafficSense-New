@@ -15,11 +15,8 @@ db = client["acts_db"]
 camera_settings_collection = db["camera_settings"]
 users_collection = db["users"]
 violations_collection = db["violations"]
+ai_detected_violations_collection = db["ai_detected_violations"]
 plates_collection = db["captured_plates"]
-# plates_collection = db["captured_plates"]
-
-# Driver-submitted plate registrations and admin approval
-# Driver-submitted vehicle registrations; separate from CCTV-captured plates.
 driver_plate_registrations_collection = db["driver_plate_registrations"]
 notifications_collection = db["notifications"]
 points_history_collection = db["points_history"]
@@ -65,36 +62,24 @@ payments_collection.create_index(
     "violation_id",
     unique=True
 )
-
 payments_collection.create_index("driver_username")
 payments_collection.create_index("status")
 payments_collection.create_index("created_at")
-# Temporary fix: keep the existing non-unique index.
 driver_plate_registrations_collection.create_index(
     "plate_number_normalized"
 )
-
-
-
-
 vehicles_collection = db["vehicles"]
 vehicles_collection.create_index("track_id")
 vehicles_collection.create_index("timestamp")
-# --- New collections for admin settings ---
 settings_collection = db["settings"]
 cameras_collection = db["cameras"]
 audit_logs_collection = db["audit_logs"]
-
-# Indexes
 cameras_collection.create_index("name", unique=True)
 audit_logs_collection.create_index("timestamp")
-# Driver plate registration indexes
 driver_plate_registrations_collection.create_index("driver_username")
 driver_plate_registrations_collection.create_index("plate_number_normalized")
 driver_plate_registrations_collection.create_index("status")
 driver_plate_registrations_collection.create_index("submitted_at")
-# users_collection.create_index("username", unique=True)  # enable only after checking there are no duplicate usernames
-# Simulated TrafficSense fines (capstone demonstration only)
 DEMO_FINE_AMOUNTS = {
     "no_helmet": 30,
     "overspeeding": 50,
